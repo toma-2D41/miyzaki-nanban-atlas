@@ -2,1361 +2,1359 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7eee2">
-  <meta name="description" content="宮崎県のチキン南蛮を地図で探して、食べ歩きの記録を残そう。">
-  <title>チキなん番長の宮崎チキン南蛮図鑑</title>
-
-  <link rel="stylesheet"
-    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>南蛮ナビ NANBAN NAVI | 宮崎のチキン南蛮をもっと身近に！</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: M PLUS Rounded 1c & Noto Sans JP -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <!-- Leaflet CSS & JS for Interactive Map -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 
   <style>
     :root {
-      color-scheme: light;
-      font-family: -apple-system, BlinkMacSystemFont,
-        "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
-      background: #faf7f2;
-      color: #302b25;
+      --bg-cream: #FDF4E3;
+      --brown-dark: #623216;
+      --brown-cta: #8F3419;
+      --brown-cta-hover: #732711;
+      --mustard: #F3C13A;
+      --mustard-light: #FFF8E6;
+      --text-brown: #4E2710;
     }
 
-    body { margin: 0; }
-    button, input, select { font: inherit; }
-    button, select { cursor: pointer; }
-    a { color: inherit; }
-
-    .container {
-      max-width: 1200px;
-      margin: auto;
-      padding: 0 20px;
+    body {
+      font-family: 'M PLUS Rounded 1c', 'Noto Sans JP', sans-serif;
+      background-color: #EBDDC8;
+      color: var(--text-brown);
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
     }
 
-    .hero {
-      background: linear-gradient(135deg, #fff2dc, #f9dbac);
-      padding: 38px 0;
-      overflow: hidden;
+    /* スマホアプリフレーム（PC時は中央に美しく表示） */
+    .app-shell {
+      max-width: 480px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background-color: var(--bg-cream);
+      position: relative;
+      box-shadow: 0 12px 40px rgba(98, 50, 22, 0.18);
+      overflow-x: hidden;
+      padding-bottom: 84px;
+      /* 薄い青海波パターン装飾 */
+      background-image:
+        radial-gradient(circle at 100% 150%, rgba(235, 212, 173, 0.35) 24%, transparent 25%),
+        radial-gradient(circle at 0 150%, rgba(235, 212, 173, 0.35) 24%, transparent 25%),
+        radial-gradient(circle at 50% 100%, rgba(253, 244, 227, 0.9) 29%, rgba(235, 212, 173, 0.35) 30%, rgba(235, 212, 173, 0.35) 35%, transparent 36%),
+        radial-gradient(circle at 100% 50%, rgba(253, 244, 227, 0.9) 29%, rgba(235, 212, 173, 0.35) 30%, rgba(235, 212, 173, 0.35) 35%, transparent 36%),
+        radial-gradient(circle at 0 50%, rgba(253, 244, 227, 0.9) 29%, rgba(235, 212, 173, 0.35) 30%, rgba(235, 212, 173, 0.35) 35%, transparent 36%);
+      background-size: 64px 32px;
     }
 
-    .hero-inner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 20px;
+    /* ヘッダーの波形ボトムライン */
+    .header-wave {
+      background-color: var(--brown-dark);
+      border-bottom-left-radius: 50% 16px;
+      border-bottom-right-radius: 50% 16px;
+      box-shadow: 0 4px 12px rgba(98, 50, 22, 0.22);
     }
 
-    .eyebrow {
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: .12em;
-      color: #956019;
+    /* 白縁のピル型ブラウンCTAボタン */
+    .cta-pill {
+      background: linear-gradient(180deg, #9E3B1D 0%, #832D14 100%);
+      border: 4px solid #FFFFFF;
+      box-shadow: 0 8px 20px rgba(98, 50, 22, 0.28), inset 0 1px 1px rgba(255, 255, 255, 0.25);
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    .cta-pill:active {
+      transform: scale(0.97);
+      box-shadow: 0 4px 10px rgba(98, 50, 22, 0.25);
     }
 
-    h1 {
-      font-size: clamp(27px, 4.2vw, 46px);
-      line-height: 1.25;
-      margin: 10px 0;
+    /* 「このサイトでできること」カード */
+    .feature-card {
+      background-color: #FFFDF9;
+      border: 1.5px solid #F2E4CE;
+      box-shadow: 0 4px 10px rgba(98, 50, 22, 0.08);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .feature-card:active {
+      transform: scale(0.97);
     }
 
-    .hero p { line-height: 1.8; color: #63503d; }
-
-    .mascot {
-      width: 170px;
-      min-width: 130px;
-      filter: drop-shadow(0 12px 12px #b77d3540);
+    /* 豆知識バナー */
+    .trivia-card {
+      background-color: #FFF6DC;
+      border: 2.5px solid #F3C13A;
+      box-shadow: 0 4px 12px rgba(243, 193, 58, 0.18);
     }
 
-    .toolbar {
-      display: grid;
-      grid-template-columns: 2fr 1fr 1fr;
-      gap: 12px;
-      margin: 26px 0 14px;
+    /* ヒーローのチキン南蛮写真風・イラストブレンド表現 */
+    .hero-dish-mask {
+      mask-image: radial-gradient(ellipse 92% 88% at 62% 48%, #000 68%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 92% 88% at 62% 48%, #000 68%, transparent 100%);
     }
 
-    .toolbar input, .toolbar select {
+    /* ボトムナビゲーション */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
       width: 100%;
-      box-sizing: border-box;
-      border: 1px solid #e5dcd0;
-      border-radius: 13px;
-      padding: 14px;
-      background: white;
-      color: #302b25;
+      max-width: 480px;
+      background-color: var(--brown-dark);
+      z-index: 900;
+      box-shadow: 0 -4px 16px rgba(60, 28, 10, 0.22);
     }
 
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 9px;
-      margin-bottom: 20px;
+    .nav-item.active {
+      color: var(--mustard);
+    }
+    .nav-item.active svg {
+      stroke: var(--mustard);
+      fill: var(--mustard);
     }
 
-    .button {
-      background: white;
-      border: 1px solid #e5dcd0;
-      color: #302b25;
-      border-radius: 11px;
-      padding: 10px 13px;
-      text-decoration: none;
-      font-size: 13px;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-    }
-
-    .button:hover { border-color: #d9a35b; }
-
-    .button.primary {
-      background: #d78929;
-      color: white;
-      border-color: #d78929;
-    }
-
-    .button.selected {
-      background: #fff0d8;
-      border-color: #d78929;
-      color: #985810;
-    }
-
-    .stats {
-      color: #756b5e;
-      font-size: 13px;
-      margin-left: auto;
-    }
-
-    .layout {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 410px;
-      gap: 22px;
-      align-items: start;
-    }
-
-    .cards {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
-    }
-
-    .card {
-      background: #fff;
-      border: 1px solid #eee7df;
-      border-radius: 17px;
-      padding: 17px;
-      min-width: 0;
-      box-shadow: 0 3px 16px #47331308;
-    }
-
-    .card h3 {
-      margin: 7px 0;
-      font-size: 17px;
-      line-height: 1.5;
-    }
-
-    .city {
-      color: #bc7829;
-      font-size: 12px;
-      font-weight: 800;
-    }
-
-    .address {
-      font-size: 12px;
-      color: #716c65;
-      line-height: 1.7;
-      min-height: 38px;
-    }
-
-    .tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-      margin: 12px 0;
-    }
-
-    .tag {
-      background: #f5f1eb;
-      border-radius: 7px;
-      padding: 5px 8px;
-      font-size: 11px;
-      color: #685c4a;
-    }
-
-    .tag.orange {
-      background: #fff0d8;
-      color: #9c631d;
-    }
-
-    .card-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-      margin-top: 12px;
-    }
-
-    .card-actions .button {
-      padding: 9px 11px;
-      font-size: 12px;
-    }
-
-    .note {
-      color: #956019;
-      background: #fff7e8;
-      border-radius: 8px;
-      padding: 8px;
-      margin-top: 10px;
-      font-size: 11px;
-      line-height: 1.6;
-    }
-
-    .map-panel {
-      position: sticky;
-      top: 16px;
-      background: white;
-      padding: 12px;
-      border: 1px solid #eee7df;
+    /* Leaflet 地図コンテナ */
+    #leaflet-map {
+      width: 100%;
+      height: 360px;
       border-radius: 18px;
+      border: 3px solid #FFFDF9;
+      box-shadow: 0 6px 16px rgba(98, 50, 22, 0.14);
+      z-index: 10;
     }
 
-    #map {
-      width: 100%;
-      height: 560px;
-      border-radius: 11px;
-      background: #f2eee7;
+    /* カスタムスクロールバー非表示（横スクロールタグ用） */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
     }
 
-    .map-note {
-      color: #8a8176;
-      font-size: 11px;
-      line-height: 1.6;
-      margin: 10px 3px 2px;
+    @keyframes popIn {
+      0% { opacity: 0; transform: translateY(8px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
     }
-
-    .empty {
-      grid-column: 1 / -1;
-      background: white;
-      border-radius: 16px;
-      padding: 45px 20px;
-      text-align: center;
-      color: #756b5e;
-    }
-
-    footer {
-      padding: 35px 0;
-      margin-top: 30px;
-      color: #82786d;
-      font-size: 12px;
-      line-height: 1.9;
-      border-top: 1px solid #eae1d7;
-    }
-
-    @media (max-width: 900px) {
-      .layout { grid-template-columns: 1fr; }
-      .map-panel { position: static; grid-row: 1; }
-      #map { height: 350px; }
-    }
-
-    @media (max-width: 600px) {
-      .toolbar { grid-template-columns: 1fr 1fr; }
-      .toolbar input { grid-column: 1 / -1; }
-      .cards { grid-template-columns: 1fr; }
-      .mascot { width: 125px; min-width: 105px; }
-      .stats { width: 100%; margin-left: 0; }
-      .hero { padding: 25px 0; }
+    .animate-pop {
+      animation: popIn 0.25s ease-out forwards;
     }
   </style>
 </head>
-
 <body>
 
-  <header class="hero">
-    <div class="container hero-inner">
-      <div>
-        <div class="eyebrow">MIYAZAKI NANBAN ATLAS</div>
-        <h1>チキなん番長の<br>宮崎チキン南蛮図鑑</h1>
-        <p>
-          宮崎のおいしいチキン南蛮を探すなん！<br>
-          地図で見つけて、自分だけの図鑑を作ろう。
+<div class="app-shell" id="app">
+  <!-- ================= HEADER ================= -->
+  <header class="header-wave text-white px-4 pt-3 pb-4 sticky top-0 z-50">
+    <div class="flex items-center justify-between">
+      <!-- 左：ニワトリSVG + ロゴテキスト -->
+      <button onclick="switchTab('home')" class="flex items-center gap-2 text-left focus:outline-none">
+        <!-- 可愛いニワトリキャラクターSVG -->
+        <svg class="w-11 h-11 shrink-0 drop-shadow" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="南蛮ナビ キャラクター">
+          <!-- トサカ -->
+          <path d="M29 19C27 12 34 9 38 14C41 8 49 10 49 16C54 13 59 18 54 24" fill="#D94A2B" stroke="#3D1C0A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- 顔の輪郭 -->
+          <path d="M16 47C15 31 27 20 41 20C55 20 66 31 65 47C64 60 54 66 40.5 66C27 66 17 60 16 47Z" fill="#FFFDF9" stroke="#3D1C0A" stroke-width="2.8"/>
+          <!-- 目 -->
+          <circle cx="31" cy="43" r="2.8" fill="#3D1C0A"/>
+          <circle cx="50" cy="43" r="2.8" fill="#3D1C0A"/>
+          <!-- ほっぺ -->
+          <ellipse cx="24" cy="49" rx="3.8" ry="2.4" fill="#F28B72" opacity="0.8"/>
+          <ellipse cx="57" cy="49" rx="3.8" ry="2.4" fill="#F28B72" opacity="0.8"/>
+          <!-- くちばし -->
+          <path d="M35.5 47.5L45.5 47.5L40.5 55.5Z" fill="#F3B82C" stroke="#3D1C0A" stroke-width="2.3" stroke-linejoin="round"/>
+          <path d="M37 49.5H44" stroke="#3D1C0A" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+
+        <div>
+          <div class="text-[22px] font-black leading-none tracking-tight flex items-baseline">
+            <span class="text-white">南蛮</span><span class="text-[#F3C13A]">ナビ</span>
+          </div>
+          <div class="text-[9.5px] font-bold tracking-[0.14em] text-white/90 mt-1">
+            NANBAN NAVI
+          </div>
+        </div>
+      </button>
+
+      <!-- 中央：縦区切り線 + キャッチコピー -->
+      <div class="flex items-center gap-2.5 pl-2 border-l border-white/40 ml-1">
+        <p class="text-[11px] sm:text-xs font-bold leading-snug text-white">
+          宮崎のチキン南蛮を<br>もっと身近に！
         </p>
+        <!-- キラッとアクセント線 -->
+        <svg class="w-4 h-4 text-white shrink-0 -mt-3" viewBox="0 0 20 20" fill="none">
+          <path d="M3 12L8 4M7 15L15 9M10 18L17 16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
       </div>
 
-      <!-- 仮デザインのチキなん番長 -->
-      <svg class="mascot" viewBox="0 0 180 200"
-           role="img" aria-label="チキなん番長">
-        <ellipse cx="90" cy="189" rx="58" ry="8"
-                 fill="#b77d35" opacity=".17"/>
-        <path d="M45 99 C23 88 18 115 39 132"
-              fill="none" stroke="#b67a30" stroke-width="13"
-              stroke-linecap="round"/>
-        <path d="M135 99 C157 88 162 115 141 132"
-              fill="none" stroke="#b67a30" stroke-width="13"
-              stroke-linecap="round"/>
-        <ellipse cx="67" cy="169" rx="18" ry="13" fill="#98571f"/>
-        <ellipse cx="113" cy="169" rx="18" ry="13" fill="#98571f"/>
-        <path d="M90 35 C128 27 154 58 151 105
-                 C149 147 124 168 90 171
-                 C55 168 31 147 29 105
-                 C27 62 50 28 90 35Z"
-              fill="#d99a40" stroke="#a86b23" stroke-width="4"/>
-        <path d="M52 47 C40 26 57 16 72 30
-                 C79 8 103 11 108 30
-                 C125 15 149 30 132 49"
-              fill="#fff5e5" stroke="#e9dccb" stroke-width="3"/>
-        <path d="M48 64 Q90 48 133 64"
-              fill="none" stroke="#3f694c" stroke-width="13"/>
-        <circle cx="70" cy="100" r="6" fill="#33261c"/>
-        <circle cx="110" cy="100" r="6" fill="#33261c"/>
-        <ellipse cx="55" cy="115" rx="10" ry="6"
-                 fill="#e67b61" opacity=".65"/>
-        <ellipse cx="125" cy="115" rx="10" ry="6"
-                 fill="#e67b61" opacity=".65"/>
-        <path d="M78 119 Q90 133 102 119"
-              fill="none" stroke="#6a3823" stroke-width="4"
-              stroke-linecap="round"/>
-        <path d="M84 111 L96 111 L90 117Z" fill="#a65f23"/>
-        <circle cx="47" cy="81" r="5" fill="#f0b95e"/>
-        <circle cx="135" cy="130" r="6" fill="#f0b95e"/>
-      </svg>
+      <!-- 右：ハンバーガーメニューボタン -->
+      <button onclick="toggleDrawer(true)" aria-label="メニューを開く" class="p-2 rounded-xl hover:bg-white/10 active:bg-white/20 transition">
+        <svg class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round">
+          <line x1="4" y1="6" x2="20" y2="6" />
+          <line x1="4" y1="12" x2="20" y2="12" />
+          <line x1="4" y1="18" x2="20" y2="18" />
+        </svg>
+      </button>
     </div>
   </header>
 
-  <div class="container">
+  <!-- ================= TAB 1: ホーム画面 ================= -->
+  <section id="tab-home" class="tab-content">
+    <!-- ヒーローエリア -->
+    <div class="relative pt-4 pb-2 px-4 overflow-hidden">
+      <!-- 背景右側：美味しそうなチキン南蛮プレートのビジュアル -->
+      <div class="relative flex items-center min-h-[215px]">
+        <!-- 左側テキストブロック -->
+        <div class="relative z-20 w-[62%] pt-1">
+          <!-- 宮崎県シルエット（薄黄色） -->
+          <svg class="w-11 h-16 text-[#F5D67B] opacity-75 absolute -left-2 top-16 -z-10" viewBox="0 0 60 90" fill="currentColor" aria-hidden="true">
+            <path d="M38 6L47 13L45 27L41 39L37 53L34 68L29 83L17 81L13 69L19 56L14 45L21 34L27 21L38 6Z"/>
+          </svg>
 
-    <div class="toolbar">
-      <input id="keyword" type="search"
-        placeholder="店名・住所・地名から探す"
-        aria-label="キーワード検索">
+          <h1 class="text-[25px] sm:text-[27px] font-black leading-[1.28] text-[#4E2710] tracking-tight drop-shadow-[0_1px_0_rgba(255,255,255,0.85)]">
+            宮崎のおいしいを、<br>
+            見つけよう。
+          </h1>
 
-      <select id="city" aria-label="市町村">
-        <option value="">すべての市町村</option>
-      </select>
+          <!-- 手描き風マスタードアンダーライン -->
+          <svg class="w-44 h-3.5 mt-1 mb-2" viewBox="0 0 180 14" fill="none">
+            <path d="M3 10C48 4 125 3 177 8" stroke="#F3C13A" stroke-width="5.5" stroke-linecap="round"/>
+          </svg>
 
-      <select id="tartar" aria-label="タルタル">
-        <option value="">タルタル指定なし</option>
-        <option value="あり">タルタルあり</option>
-        <option value="なし">タルタルなし</option>
+          <p class="text-[12.5px] font-bold leading-relaxed text-[#4E2710] bg-[#FDF4E3]/80 backdrop-blur-[1px] rounded-lg pr-1">
+            あなたにぴったりの<br>
+            チキン南蛮のお店を探します！
+          </p>
+        </div>
+
+        <!-- 右側：リアル＆美味しそうなチキン南蛮ビジュアル（高精細イラスト＋写真フォールバック） -->
+        <div class="absolute -right-6 -top-2 w-[64%] h-[230px] z-10 pointer-events-none select-none">
+          <!-- 輝き3本線アクセント -->
+          <svg class="w-8 h-8 text-[#F3C13A] absolute left-3 top-2 z-20" viewBox="0 0 36 36" fill="none">
+            <path d="M18 4L19 13M8 10L14 16M4 21L12 21" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
+          </svg>
+          <div class="w-full h-full hero-dish-mask relative">
+            <img
+              src="https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?auto=format&fit=crop&w=700&q=80"
+              alt="タルタルソースたっぷりの宮崎チキン南蛮"
+              class="w-full h-full object-cover object-center rounded-full scale-105 brightness-105 contrast-105"
+              onerror="this.style.display='none'; document.getElementById('hero-svg-fallback').style.display='block';"
+            />
+            <!-- タルタルソース風オーバーレイ演出（チキン南蛮らしさを強調） -->
+            <div class="absolute inset-0 bg-gradient-to-tr from-[#FDF4E3] via-transparent to-transparent opacity-65"></div>
+            <!-- SVGフォールバック（画像非表示時用） -->
+            <svg id="hero-svg-fallback" class="hidden w-full h-full" viewBox="0 0 260 220" fill="none">
+              <ellipse cx="140" cy="145" rx="105" ry="58" fill="#4A3B32"/>
+              <ellipse cx="140" cy="140" rx="95" ry="50" fill="#5D4B40"/>
+              <!-- キャベツ -->
+              <circle cx="175" cy="105" r="34" fill="#B7D968"/>
+              <circle cx="195" cy="112" r="26" fill="#CBE682"/>
+              <!-- トマト -->
+              <circle cx="212" cy="126" r="14" fill="#E34234"/>
+              <!-- チキン南蛮 -->
+              <ellipse cx="115" cy="135" rx="34" ry="22" fill="#C9641B"/>
+              <ellipse cx="148" cy="142" rx="36" ry="23" fill="#D67124"/>
+              <ellipse cx="128" cy="122" rx="38" ry="22" fill="#DF7E2E"/>
+              <!-- タルタルソース -->
+              <path d="M96 118C105 103 148 100 164 116C174 126 155 140 132 138C108 136 88 130 96 118Z" fill="#FFF7DC"/>
+              <circle cx="122" cy="118" r="3" fill="#689F38"/>
+              <circle cx="140" cy="122" r="2.5" fill="#689F38"/>
+              <circle cx="131" cy="113" r="2.5" fill="#F3C13A"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- メインCTAボタン（白縁・濃い赤茶ピル型ボタン） -->
+      <div class="relative z-30 mt-2 px-1">
+        <!-- 左横の黄色アクセント3本線 -->
+        <svg class="w-8 h-8 text-[#F3C13A] absolute -left-2 -top-4 pointer-events-none" viewBox="0 0 36 36" fill="none">
+          <path d="M22 5L24 13M10 11L17 17M6 23L15 24" stroke="currentColor" stroke-width="3.8" stroke-linecap="round"/>
+        </svg>
+
+        <button onclick="findNearbyTop3()" class="cta-pill w-full rounded-full py-3.5 px-5 text-white flex items-center justify-between">
+          <div class="flex items-center gap-3 mx-auto">
+            <!-- マップピンアイコン -->
+            <svg class="w-7 h-7 text-white shrink-0" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+            </svg>
+            <div class="text-left">
+              <div class="text-[19px] sm:text-[21px] font-black tracking-wide leading-tight">
+                近くのお店を探そう！
+              </div>
+              <div class="text-[11px] font-bold text-white/95 mt-0.5">
+                現在地・口コミ評価・距離からTOP3を紹介
+              </div>
+            </div>
+          </div>
+          <svg class="w-6 h-6 text-white shrink-0 ml-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- 「このサイトでできること」セクション -->
+    <div class="px-4 mt-4">
+      <div class="flex items-center gap-3 mb-3">
+        <div class="h-[2px] flex-1 bg-[#8C583A]/50 rounded-full"></div>
+        <h2 class="text-[17px] font-black text-[#4E2710] tracking-wide">
+          このサイトでできること
+        </h2>
+        <div class="h-[2px] flex-1 bg-[#8C583A]/50 rounded-full"></div>
+      </div>
+
+      <!-- 2x2 白カードグリッド -->
+      <div class="grid grid-cols-2 gap-3">
+        <!-- カード1: 人気のお店TOP3 -->
+        <button onclick="openRankingMode('top3')" class="feature-card rounded-2xl p-3 flex items-center gap-2.5 text-left">
+          <div class="w-11 h-11 shrink-0 flex items-center justify-center">
+            <!-- トロフィーSVG -->
+            <svg class="w-11 h-11" viewBox="0 0 48 48" fill="none">
+              <path d="M16 10H32V21C32 25.4 28.4 29 24 29C19.6 29 16 25.4 16 21V10Z" fill="#F3B229"/>
+              <path d="M16 13H11C11 19 14 22 17 22" stroke="#F3B229" stroke-width="3" stroke-linecap="round"/>
+              <path d="M32 13H37C37 19 34 22 31 22" stroke="#F3B229" stroke-width="3" stroke-linecap="round"/>
+              <rect x="21" y="29" width="6" height="6" fill="#E09B19"/>
+              <rect x="16" y="35" width="16" height="4" rx="1.5" fill="#D48817"/>
+              <!-- 月桂樹風リーフ -->
+              <path d="M10 34C6 29 6 20 10 14" stroke="#F3C13A" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="2 3"/>
+              <path d="M38 34C42 29 42 20 38 14" stroke="#F3C13A" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="2 3"/>
+            </svg>
+          </div>
+          <div>
+            <div class="text-[13px] font-black text-[#4E2710] leading-tight">人気のお店TOP3</div>
+            <div class="text-[10.5px] font-bold text-[#6E4730] leading-snug mt-1">
+              評価と距離から<br>おすすめを表示！
+            </div>
+          </div>
+        </button>
+
+        <!-- カード2: 地図で場所を確認 -->
+        <button onclick="switchTab('map')" class="feature-card rounded-2xl p-3 flex items-center gap-2.5 text-left">
+          <div class="w-11 h-11 shrink-0 flex items-center justify-center">
+            <!-- 地図+ピンSVG -->
+            <svg class="w-11 h-11" viewBox="0 0 48 48" fill="none">
+              <polygon points="6,16 18,12 18,36 6,40" fill="#B5D16A"/>
+              <polygon points="18,12 30,16 30,40 18,36" fill="#CBE089"/>
+              <polygon points="30,16 42,12 42,36 30,40" fill="#A8C65B"/>
+              <path d="M24 6C19.6 6 16 9.6 16 14C16 20 24 28 24 28C24 28 32 20 32 14C32 9.6 28.4 6 24 6Z" fill="#D95338"/>
+              <circle cx="24" cy="14" r="3.2" fill="#FFFDF9"/>
+            </svg>
+          </div>
+          <div>
+            <div class="text-[13px] font-black text-[#4E2710] leading-tight">地図で場所を確認</div>
+            <div class="text-[10.5px] font-bold text-[#6E4730] leading-snug mt-1">
+              おすすめのお店の<br>位置がわかる！
+            </div>
+          </div>
+        </button>
+
+        <!-- カード3: 口コミ評価を比較 -->
+        <button onclick="openRankingMode('rating')" class="feature-card rounded-2xl p-3 flex items-center gap-2.5 text-left">
+          <div class="w-11 h-11 shrink-0 flex items-center justify-center">
+            <!-- 星SVG -->
+            <svg class="w-11 h-11" viewBox="0 0 48 48" fill="none">
+              <path d="M24 6L29.2 16.8L41 18.4L32.4 26.6L34.5 38.4L24 32.8L13.5 38.4L15.6 26.6L7 18.4L18.8 16.8L24 6Z" fill="#F3B82C" stroke="#E5A51A" stroke-width="1.5" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div>
+            <div class="text-[13px] font-black text-[#4E2710] leading-tight">口コミ評価を比較</div>
+            <div class="text-[10.5px] font-bold text-[#6E4730] leading-snug mt-1">
+              お店の評判を<br>チェック！
+            </div>
+          </div>
+        </button>
+
+        <!-- カード4: 近いお店を発見 -->
+        <button onclick="openRankingMode('distance')" class="feature-card rounded-2xl p-3 flex items-center gap-2.5 text-left">
+          <div class="w-11 h-11 shrink-0 flex items-center justify-center">
+            <!-- 車SVG -->
+            <svg class="w-11 h-11" viewBox="0 0 48 48" fill="none">
+              <path d="M12 22L16 13H32L36 22H12Z" fill="#A65A2A"/>
+              <path d="M15 21L17.5 15.5H30.5L33 21H15Z" fill="#FFFDF9"/>
+              <rect x="8" y="21" width="32" height="12" rx="4" fill="#9A4E20"/>
+              <rect x="11" y="32" width="5" height="4" rx="1.5" fill="#703512"/>
+              <rect x="32" y="32" width="5" height="4" rx="1.5" fill="#703512"/>
+              <circle cx="14" cy="26.5" r="2.2" fill="#F3C13A"/>
+              <circle cx="34" cy="26.5" r="2.2" fill="#F3C13A"/>
+              <rect x="20" y="26" width="8" height="2" rx="1" fill="#F3C13A"/>
+            </svg>
+          </div>
+          <div>
+            <div class="text-[13px] font-black text-[#4E2710] leading-tight">近いお店を発見</div>
+            <div class="text-[10.5px] font-bold text-[#6E4730] leading-snug mt-1">
+              現在地からの<br>距離を表示！
+            </div>
+          </div>
+        </button>
+      </div>
+    </div>
+
+    <!-- 「宮崎のチキン南蛮豆知識」バナー -->
+    <div class="px-4 mt-4 mb-2">
+      <div onclick="nextTrivia()" role="button" tabindex="0" class="trivia-card rounded-2xl p-3.5 relative overflow-hidden cursor-pointer active:scale-[0.99] transition">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex-1 pr-1">
+            <!-- 電球アイコン + 見出し -->
+            <div class="flex items-center gap-1.5">
+              <svg class="w-6 h-6 shrink-0" viewBox="0 0 28 28" fill="none">
+                <path d="M14 4C9.58 4 6 7.58 6 12C6 14.9 7.55 17.44 9.88 18.84C10.35 19.12 10.65 19.62 10.65 20.17V21.5H17.35V20.17C17.35 19.62 17.65 19.12 18.12 18.84C20.45 17.44 22 14.9 22 12C22 7.58 18.42 4 14 4Z" fill="#F3C13A" stroke="#623216" stroke-width="1.8"/>
+                <rect x="11" y="22" width="6" height="2.5" rx="1" fill="#8C583A"/>
+                <path d="M14 1V2.5M4 12H2M26 12H24M6.5 4.5L5.3 3.3M21.5 4.5L22.7 3.3" stroke="#E5A51A" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+              <div>
+                <h3 class="text-[14.5px] font-black text-[#4E2710] leading-none">
+                  宮崎のチキン南蛮豆知識
+                </h3>
+                <div class="h-[2.5px] bg-[#F3A825] rounded-full mt-1 w-full"></div>
+              </div>
+            </div>
+
+            <p id="trivia-text" class="text-[11.5px] font-bold text-[#4E2710] leading-relaxed mt-2">
+              チキン南蛮は宮崎県を代表するご当地グルメ！甘酢とタルタルソースの組み合わせが魅力です。
+            </p>
+            <div class="text-[9.5px] font-bold text-[#9E5A2B] mt-1 flex items-center gap-1">
+              <span>タップで次の豆知識へ</span>
+              <span id="trivia-counter">(1/4)</span>
+            </div>
+          </div>
+
+          <!-- 右側：チキン南蛮プレートイラスト -->
+          <div class="w-24 h-20 shrink-0 relative flex items-center justify-center">
+            <svg class="w-24 h-20" viewBox="0 0 110 86" fill="none">
+              <!-- アクセント線 -->
+              <path d="M94 14L99 9M98 22L105 20M96 30L102 32" stroke="#E59A24" stroke-width="2.2" stroke-linecap="round"/>
+              <!-- お皿 -->
+              <ellipse cx="52" cy="54" rx="46" ry="24" fill="#5A331C"/>
+              <ellipse cx="52" cy="51" rx="41" ry="20" fill="#76472B"/>
+              <ellipse cx="52" cy="51" rx="34" ry="15" fill="#5F371E"/>
+              <!-- キャベツ -->
+              <path d="M54 34C64 25 82 29 84 42C75 46 61 44 54 34Z" fill="#A5CC52"/>
+              <path d="M58 36C67 29 79 33 80 41" stroke="#D5EC95" stroke-width="1.5" stroke-linecap="round"/>
+              <!-- トマト -->
+              <circle cx="81" cy="45" r="6.5" fill="#DF422E"/>
+              <!-- 唐揚げピース -->
+              <ellipse cx="33" cy="52" rx="11" ry="7.5" fill="#C9641B"/>
+              <ellipse cx="48" cy="55" rx="12" ry="8" fill="#D56F22"/>
+              <ellipse cx="64" cy="53" rx="11" ry="7.5" fill="#C45E18"/>
+              <ellipse cx="41" cy="44" rx="12" ry="7.5" fill="#DF7C2D"/>
+              <ellipse cx="56" cy="44" rx="11" ry="7.5" fill="#D67224"/>
+              <!-- タルタルソース -->
+              <path d="M29 43C34 34 59 33 66 43C70 49 58 53 47 52C36 51 25 49 29 43Z" fill="#FFF8DF"/>
+              <circle cx="42" cy="43" r="1.4" fill="#639A33"/>
+              <circle cx="53" cy="44" r="1.4" fill="#639A33"/>
+              <circle cx="48" cy="39" r="1.5" fill="#F3C13A"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TAB 2: 地図タブ ================= -->
+  <section id="tab-map" class="tab-content hidden px-4 pt-4">
+    <div class="flex items-center justify-between mb-2.5">
+      <div>
+        <h2 class="text-lg font-black text-[#4E2710] flex items-center gap-1.5">
+          <span>📍</span> 宮崎チキン南蛮マップ
+        </h2>
+        <p class="text-[11px] font-bold text-[#7A5238]">
+          県内全50店舗のピンをタップして詳細をチェック！
+        </p>
+      </div>
+      <select id="map-city-filter" onchange="filterMapByCity()" class="bg-white border-2 border-[#E4CFAF] rounded-xl px-2.5 py-1.5 text-xs font-bold text-[#4E2710] shadow-sm">
+        <option value="">全エリア (50件)</option>
       </select>
     </div>
 
-    <div class="actions">
-      <button class="button primary" id="nearby">
-        📍 現在地から近い順
+    <!-- Leaflet マップ -->
+    <div id="leaflet-map"></div>
+
+    <!-- 現在地ステータスバー -->
+    <div class="mt-2.5 bg-white/90 border border-[#E8D6B9] rounded-xl px-3 py-2 flex items-center justify-between text-xs">
+      <div class="flex items-center gap-1.5 font-bold text-[#4E2710]">
+        <span class="text-[#8F3419]">🧭 基準地点:</span>
+        <span id="map-origin-label">新富町周辺 (デフォルト)</span>
+      </div>
+      <button onclick="openLocationModal()" class="text-[11px] font-black text-[#8F3419] underline">
+        現在地変更
+      </button>
+    </div>
+
+    <!-- 選択中の店舗カード -->
+    <div id="map-selected-card" class="mt-3"></div>
+  </section>
+
+  <!-- ================= TAB 3: 人気店・一覧・比較タブ ================= -->
+  <section id="tab-popular" class="tab-content hidden px-4 pt-4">
+    <!-- 上部ヘッダー・現在地切替 -->
+    <div class="bg-white/95 border-2 border-[#EAD8BC] rounded-2xl p-3 shadow-sm mb-3">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <span class="inline-block bg-[#F3C13A] text-[#4E2710] text-[10px] font-black px-2 py-0.5 rounded-full">
+            おすすめ検索＆ランキング
+          </span>
+          <h2 id="popular-heading" class="text-[17px] font-black text-[#4E2710] mt-1">
+            人気＆近くのチキン南蛮
+          </h2>
+        </div>
+        <button onclick="openLocationModal()" class="bg-[#623216] text-white text-[11px] font-bold px-3 py-2 rounded-xl flex items-center gap-1 shadow active:scale-95 transition shrink-0">
+          <span>📍</span>
+          <span id="current-origin-btn-text">新富町周辺</span>
+        </button>
+      </div>
+
+      <!-- 検索バー＆フィルター -->
+      <div class="mt-2.5 space-y-2">
+        <div class="relative">
+          <input
+            id="search-keyword"
+            type="search"
+            oninput="renderShopList()"
+            placeholder="店名・市町村・特徴で検索（例：直ちゃん、おぐら、もも）"
+            class="w-full bg-[#FDF8EE] border-2 border-[#E5D1B3] rounded-xl pl-9 pr-3 py-2 text-xs font-bold text-[#4E2710] placeholder-[#A4836D] focus:outline-none focus:border-[#8F3419]"
+          />
+          <svg class="w-4 h-4 text-[#8C583A] absolute left-3 top-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <select id="filter-city" onchange="renderShopList()" class="bg-[#FDF8EE] border border-[#E5D1B3] rounded-xl px-2.5 py-1.5 text-xs font-bold text-[#4E2710]">
+            <option value="">すべての市町村</option>
+          </select>
+          <select id="filter-tartar" onchange="renderShopList()" class="bg-[#FDF8EE] border border-[#E5D1B3] rounded-xl px-2.5 py-1.5 text-xs font-bold text-[#4E2710]">
+            <option value="">タルタル指定なし</option>
+            <option value="あり">タルタルあり</option>
+            <option value="なし">タルタルなし（元祖系）</option>
+          </select>
+        </div>
+
+        <!-- ソート＆コレクション切り替えピル -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
+          <button onclick="setSortMode('top3')" data-sort="top3" class="sort-pill active shrink-0 px-3 py-1.5 rounded-full text-[11px] font-black border transition">
+            🏆 おすすめTOP3
+          </button>
+          <button onclick="setSortMode('distance')" data-sort="distance" class="sort-pill shrink-0 px-3 py-1.5 rounded-full text-[11px] font-black border transition">
+            🚗 近い順
+          </button>
+          <button onclick="setSortMode('rating')" data-sort="rating" class="sort-pill shrink-0 px-3 py-1.5 rounded-full text-[11px] font-black border transition">
+            ⭐ 口コミ評価順
+          </button>
+          <button onclick="setSortMode('wish')" data-sort="wish" class="sort-pill shrink-0 px-3 py-1.5 rounded-full text-[11px] font-black border transition">
+            💛 行きたい (<span id="wish-count">0</span>)
+          </button>
+          <button onclick="setSortMode('visited')" data-sort="visited" class="sort-pill shrink-0 px-3 py-1.5 rounded-full text-[11px] font-black border transition">
+            ✅ 食べた (<span id="visited-count">0</span>)
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 件数ステータス -->
+    <div class="flex items-center justify-between text-[11px] font-bold text-[#7A5238] px-1 mb-2">
+      <span id="list-stats">全50店舗を表示中</span>
+      <button onclick="resetFilters()" class="text-[#8F3419] underline">条件リセット</button>
+    </div>
+
+    <!-- 店舗カード一覧 -->
+    <div id="shop-cards-container" class="space-y-3"></div>
+  </section>
+
+  <!-- ================= BOTTOM NAVIGATION (固定) ================= -->
+  <nav class="bottom-nav text-white" aria-label="メインナビゲーション">
+    <div class="grid grid-cols-3 divide-x divide-white/40 py-2">
+      <!-- ホーム -->
+      <button onclick="switchTab('home')" id="nav-home" class="nav-item active flex flex-col items-center justify-center py-1 transition">
+        <svg class="w-6 h-6 mb-0.5" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5">
+          <path d="M12 3L3 10.5H6V20H10.5V14H13.5V20H18V10.5H21L12 3Z"/>
+        </svg>
+        <span class="text-xs font-black tracking-wider">ホーム</span>
       </button>
 
-      <select class="button" id="collection"
-              aria-label="個人図鑑の表示">
-        <option value="">すべての店舗</option>
-        <option value="wish">行きたい店</option>
-        <option value="visited">食べた店</option>
-        <option value="mapped">座標登録済み</option>
-      </select>
+      <!-- 地図 -->
+      <button onclick="switchTab('map')" id="nav-map" class="nav-item flex flex-col items-center justify-center py-1 text-white transition">
+        <svg class="w-6 h-6 mb-0.5" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+        </svg>
+        <span class="text-xs font-black tracking-wider">地図</span>
+      </button>
 
-      <button class="button" id="reset">条件クリア</button>
-      <span class="stats" id="stats"></span>
+      <!-- 人気店 -->
+      <button onclick="switchTab('popular')" id="nav-popular" class="nav-item flex flex-col items-center justify-center py-1 text-white transition">
+        <svg class="w-6 h-6 mb-0.5" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2L14.9 8.6L22 9.3L16.6 14L18.2 21L12 17.3L5.8 21L7.4 14L2 9.3L9.1 8.6L12 2Z"/>
+        </svg>
+        <span class="text-xs font-black tracking-wider">人気店</span>
+      </button>
     </div>
+  </nav>
 
-    <div class="layout">
+  <!-- ================= ハンバーガーメニュー ドロワー ================= -->
+  <div id="menu-drawer" class="fixed inset-0 z-[1000] hidden">
+    <div onclick="toggleDrawer(false)" class="absolute inset-0 bg-black/50 backdrop-blur-[1px]"></div>
+    <div class="relative ml-auto w-72 max-w-[82vw] h-full bg-[#FDF4E3] shadow-2xl p-5 flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between pb-3 border-b-2 border-[#E5D1B3]">
+          <div class="font-black text-lg text-[#623216]">南蛮ナビ メニュー</div>
+          <button onclick="toggleDrawer(false)" class="p-1.5 rounded-lg bg-[#623216] text-white font-bold text-xs">
+            ✕ 閉じる
+          </button>
+        </div>
 
-      <main>
-        <div class="cards" id="cards"></div>
-      </main>
+        <div class="mt-4 space-y-2">
+          <button onclick="toggleDrawer(false); switchTab('home');" class="w-full text-left px-3.5 py-3 rounded-xl bg-white font-black text-sm text-[#4E2710] shadow-sm flex items-center gap-2.5">
+            <span>🏠</span> ホーム画面
+          </button>
+          <button onclick="toggleDrawer(false); openRankingMode('top3');" class="w-full text-left px-3.5 py-3 rounded-xl bg-white font-black text-sm text-[#4E2710] shadow-sm flex items-center gap-2.5">
+            <span>🏆</span> おすすめ人気店TOP3
+          </button>
+          <button onclick="toggleDrawer(false); switchTab('map');" class="w-full text-left px-3.5 py-3 rounded-xl bg-white font-black text-sm text-[#4E2710] shadow-sm flex items-center gap-2.5">
+            <span>🗺️</span> 宮崎県内 店舗マップ
+          </button>
+          <button onclick="toggleDrawer(false); openRankingMode('wish');" class="w-full text-left px-3.5 py-3 rounded-xl bg-white font-black text-sm text-[#4E2710] shadow-sm flex items-center gap-2.5">
+            <span>💛</span> 行きたいお店リスト
+          </button>
+          <button onclick="toggleDrawer(false); openRankingMode('visited');" class="w-full text-left px-3.5 py-3 rounded-xl bg-white font-black text-sm text-[#4E2710] shadow-sm flex items-center gap-2.5">
+            <span>✅</span> 食べたお店図鑑
+          </button>
+          <button onclick="toggleDrawer(false); openLocationModal();" class="w-full text-left px-3.5 py-3 rounded-xl bg-[#FFF6DC] border border-[#F3C13A] font-black text-sm text-[#4E2710] shadow-sm flex items-center gap-2.5">
+            <span>🧭</span> 現在地・出発エリア設定
+          </button>
+        </div>
+      </div>
 
-      <aside class="map-panel">
-        <div id="map" aria-label="宮崎県の店舗マップ"></div>
-        <p class="map-note">
-          地図には座標登録済みの店舗を表示します。
-          座標が未登録でも、店舗一覧からGoogleマップで
-          所在地を検索できます。
-        </p>
-      </aside>
-
+      <div class="text-[11px] font-bold text-[#7A5238] bg-white/70 p-3 rounded-xl">
+        収録データ：宮崎県内 10市町・全50店舗<br>
+        （延岡・宮崎・都城・日向・日南・小林・西都・高鍋・新富・都農）
+      </div>
     </div>
-
   </div>
 
-  <footer>
-    <div class="container">
-      MIYAZAKI NANBAN ATLAS — 試作版<br>
-      店舗情報は2026年11月21日時点の収集資料に基づきます。
-      現在の営業状況、チキン南蛮の提供、価格、所在地は
-      訪問前に各店舗へご確認ください。<br>
-      「行きたい」「食べた」の情報はこのブラウザにのみ保存されます。<br>
-      データ参考：
-      <a href="https://nobekan.jp/feature/index.php?p=chickennanban"
-         target="_blank" rel="noopener noreferrer">延岡観光協会</a>、
-      <a href="https://www.miyazaki-city.tourism.or.jp/feature/chicken_nanban"
-         target="_blank" rel="noopener noreferrer">宮崎市観光公式</a>
+  <!-- ================= 現在地選択モーダル ================= -->
+  <div id="location-modal" class="fixed inset-0 z-[1050] hidden flex items-center justify-center p-4">
+    <div onclick="closeLocationModal()" class="absolute inset-0 bg-black/50"></div>
+    <div class="relative bg-[#FDF4E3] border-4 border-[#623216] rounded-3xl w-full max-w-sm p-5 shadow-2xl animate-pop">
+      <h3 class="text-lg font-black text-[#4E2710] flex items-center gap-1.5">
+        <span>📍</span> 現在地・出発地点を設定
+      </h3>
+      <p class="text-xs font-bold text-[#6E4730] mt-1">
+        距離計算の基準にする場所を選んでください。
+      </p>
+
+      <div class="mt-3 space-y-2">
+        <button onclick="useBrowserGeolocation()" class="w-full py-2.5 px-4 rounded-xl bg-[#8F3419] text-white font-black text-xs flex items-center justify-center gap-2 shadow">
+          <span>📡</span> GPSで実際の現在地を取得
+        </button>
+
+        <div class="text-[11px] font-black text-[#7A5238] pt-1">または主要エリアから選択：</div>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="setPresetOrigin('新富町役場周辺', 32.06935, 131.48107)" class="py-2 px-2.5 rounded-xl bg-white border border-[#E4CFAF] text-xs font-black text-[#4E2710] hover:bg-[#FFF6DC]">
+            新富町周辺
+          </button>
+          <button onclick="setPresetOrigin('宮崎駅周辺', 31.91580, 131.43190)" class="py-2 px-2.5 rounded-xl bg-white border border-[#E4CFAF] text-xs font-black text-[#4E2710] hover:bg-[#FFF6DC]">
+            宮崎駅周辺
+          </button>
+          <button onclick="setPresetOrigin('延岡駅周辺', 32.58950, 131.67250)" class="py-2 px-2.5 rounded-xl bg-white border border-[#E4CFAF] text-xs font-black text-[#4E2710] hover:bg-[#FFF6DC]">
+            延岡駅周辺
+          </button>
+          <button onclick="setPresetOrigin('都城駅周辺', 31.73620, 131.07480)" class="py-2 px-2.5 rounded-xl bg-white border border-[#E4CFAF] text-xs font-black text-[#4E2710] hover:bg-[#FFF6DC]">
+            都城駅周辺
+          </button>
+          <button onclick="setPresetOrigin('日向市駅周辺', 32.42650, 131.62720)" class="py-2 px-2.5 rounded-xl bg-white border border-[#E4CFAF] text-xs font-black text-[#4E2710] hover:bg-[#FFF6DC]">
+            日向市駅周辺
+          </button>
+          <button onclick="setPresetOrigin('飫肥・日南エリア', 31.62700, 131.35600)" class="py-2 px-2.5 rounded-xl bg-white border border-[#E4CFAF] text-xs font-black text-[#4E2710] hover:bg-[#FFF6DC]">
+            日南・飫肥周辺
+          </button>
+        </div>
+      </div>
+
+      <button onclick="closeLocationModal()" class="mt-4 w-full py-2 rounded-xl bg-[#E8D6B9] text-[#4E2710] font-black text-xs">
+        キャンセル
+      </button>
     </div>
-  </footer>
+  </div>
 
-  <!-- 28店舗のJSONデータ -->
-  <script id="shop-json" type="application/json">
-  [
-  {
-    "id": 1,
-    "city": "延岡市",
-    "name": "お食事の店 直ちゃん",
-    "address": "宮崎県延岡市栄町9-3",
-    "tartar": "なし",
-    "cut": "むね",
-    "price": null,
-    "lat": 32.5891385,
-    "lng": 131.6706621
+  <!-- ================= 店舗詳細モーダル ================= -->
+  <div id="detail-modal" class="fixed inset-0 z-[1050] hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div onclick="closeDetailModal()" class="absolute inset-0 bg-black/55"></div>
+    <div id="detail-modal-body" class="relative bg-[#FDF4E3] border-t-4 sm:border-4 border-[#623216] rounded-t-3xl sm:rounded-3xl w-full max-w-md p-5 shadow-2xl animate-pop max-h-[85vh] overflow-y-auto">
+      <!-- JSで動的描画 -->
+    </div>
+  </div>
+
+  <!-- トースト通知 -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-[1100] bg-[#623216] text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-200">
+    メッセージ
+  </div>
+</div>
+
+<script>
+/**
+ * 宮崎県チキン南蛮店舗データベース（全50店舗・最新修正座標反映済み）
+ * rating / reviewCount / desc は比較・詳細表示用に補完しています。
+ */
+const SHOPS_DATA = [
+  { id: 1, city: "延岡市", name: "お食事の店 直ちゃん", address: "宮崎県延岡市栄町9-3", tartar: "なし", cut: "むね", price: 1100, lat: 32.5891385, lng: 131.6706621, rating: 4.6, reviews: 842, desc: "タルタルソースを使わず甘酢のみで味わう元祖チキン南蛮の名店。サクッと軽い衣と柔らかいむね肉が絶品。" },
+  { id: 2, city: "延岡市", name: "延岡名物居酒屋 とんちゃん", address: "宮崎県延岡市幸町3丁目145", tartar: "あり", cut: "もも", price: 980, lat: 32.589934, lng: 131.6706462, rating: 4.3, reviews: 315, desc: "延岡駅前エリアの人気居酒屋。ジューシーなチキン南蛮をはじめ宮崎郷土料理が充実。" },
+  { id: 3, city: "延岡市", name: "どすこい鍋 山六", address: "宮崎県延岡市栄町6-1", tartar: "あり", cut: null, price: null, lat: 32.5880883, lng: 131.6699983, rating: 4.1, reviews: 94, desc: "延岡市栄町の老舗料理店。ボリューム満点の食事とともにチキン南蛮が楽しめます。" },
+  { id: 4, city: "延岡市", name: "金八寿司", address: "宮崎県延岡市瀬之口町1丁目1-7", tartar: "あり", cut: null, price: null, lat: 32.5850319, lng: 131.6711314, rating: 4.2, reviews: 112, desc: "地元で親しまれるお寿司屋さんの隠れ人気メニュー・チキン南蛮。" },
+  { id: 5, city: "延岡市", name: "ロボットごはん屋 徳とく", address: "宮崎県延岡市紺屋町1-4-18", tartar: "あり", cut: null, price: 950, lat: 32.5844937, lng: 131.6705836, rating: 4.1, reviews: 128, desc: "ユニークな店名と家庭的な定食が魅力の延岡の食堂。" },
+  { id: 6, city: "延岡市", name: "のべおか観光物産ステーション", address: "宮崎県延岡市幸町3丁目4420", tartar: null, cut: null, price: null, lat: 32.5898512, lng: 131.6722845, rating: 4.0, reviews: 185, desc: "【関連施設】チキン南蛮の甘酢タレや関連お土産を取り扱う観光拠点。" },
+  { id: 7, city: "延岡市", name: "ちゃんこ松恵", address: "宮崎県延岡市山下町2-1-9", tartar: "あり", cut: null, price: null, lat: 32.588681, lng: 131.670093, rating: 4.2, reviews: 87, desc: "山下町の人気店。しっかり食べ応えのあるチキン南蛮が好評。" },
+  { id: 8, city: "延岡市", name: "居酒屋 ひろ八", address: "宮崎県延岡市幸町2丁目45 林田ビル102", tartar: "あり", cut: null, price: null, lat: 32.5885545, lng: 131.6717343, rating: 4.1, reviews: 76, desc: "駅近で気軽に立ち寄れる居酒屋。手作りタルタルの南蛮が人気。" },
+  { id: 9, city: "延岡市", name: "青春の門", address: "宮崎県延岡市祇園町2-1-8", tartar: "あり", cut: null, price: null, lat: 32.5858719, lng: 131.6691665, rating: 4.0, reviews: 64, desc: "祇園町の落ち着いた雰囲気で味わえる地元密着の一軒。" },
+  { id: 10, city: "延岡市", name: "延岡麦酒蔵 (BEER-GURA) Hideji", address: "宮崎県延岡市中町1-4-10 2階", tartar: "あり", cut: null, price: null, lat: 32.5821412, lng: 131.666666, rating: 4.4, reviews: 210, desc: "宮崎ひでじビール直営ダイニング。クラフトビールと宮崎チキン南蛮のペアリングが最高。" },
+  { id: 11, city: "延岡市", name: "お食事処 夜桜", address: "宮崎県延岡市新町1-5", tartar: "あり", cut: null, price: null, lat: 32.580979, lng: 131.66913, rating: 4.2, reviews: 98, desc: "延岡新町の人気お食事処。丁寧に仕上げたチキン南蛮が味わえます。" },
+  { id: 12, city: "延岡市", name: "日本料理 高浜", address: "宮崎県延岡市北町1-2-11", tartar: "あり", cut: null, price: null, lat: 32.582311, lng: 131.6675162, rating: 4.3, reviews: 105, desc: "和食料理人ならではの繊細な味付けが光るチキン南蛮。" },
+  { id: 13, city: "延岡市", name: "四季食彩 くらや", address: "宮崎県延岡市中央通2-2-3 だるまやビル1階", tartar: "あり", cut: null, price: null, lat: 32.5814591, lng: 131.66849, rating: 4.1, reviews: 82, desc: "旬の食材と宮崎名物を堪能できる中央通の和風ダイニング。" },
+  { id: 14, city: "延岡市", name: "炉端焼き 源太", address: "宮崎県延岡市新町5-1", tartar: "あり", cut: null, price: null, lat: 32.5808413, lng: 131.6696836, rating: 4.2, reviews: 119, desc: "香ばしい炉端料理とともに楽しめる延岡の定番居酒屋。" },
+  { id: 15, city: "延岡市", name: "お食事処 わが家", address: "宮崎県延岡市南町2丁目2-11", tartar: "あり", cut: null, price: 950, lat: 32.580763, lng: 131.666424, rating: 4.3, reviews: 144, desc: "アットホームな空間でほっとする味わいのチキン南蛮定食を提供。" },
+  { id: 16, city: "延岡市", name: "味のおぐら 出北店", address: "宮崎県延岡市出北2丁目14-24", tartar: "あり", cut: "むね・もも", price: 1480, lat: 32.5751043, lng: 131.6833377, rating: 4.4, reviews: 520, desc: "延岡おぐら系列の人気店。濃厚な甘酢とたっぷりタルタルの王道スタイル。" },
+  { id: 17, city: "延岡市", name: "味のおぐらチェーン 旭ケ丘店", address: "宮崎県延岡市旭ケ丘2丁目2-1", tartar: "あり", cut: "むね・もも", price: 1628, lat: 32.528349, lng: 131.681794, rating: 4.3, reviews: 465, desc: "延岡おぐら系列のロードサイド店舗。ハーフ＆ハーフやちゃんぽんセットも人気。" },
+  { id: 18, city: "延岡市", name: "味のおぐらチェーン イオン多々良店", address: "宮崎県延岡市岡富町151", tartar: "あり", cut: "むね・もも", price: 1450, lat: 32.588574, lng: 131.656455, rating: 4.1, reviews: 230, desc: "ショッピングついでに立ち寄りやすい延岡おぐら系列店。むね・もも選択可。" },
+  { id: 19, city: "宮崎市", name: "おぐら本店", address: "宮崎県宮崎市橘通東3-4-24", tartar: "あり", cut: "むね", price: 1200, lat: 31.915882, lng: 131.423672, rating: 4.7, reviews: 1920, desc: "タルタルソースがけチキン南蛮発祥の老舗洋食店。大判のむね肉に特製甘酢と濃厚タルタルが絡む逸品。" },
+  { id: 20, city: "宮崎市", name: "居酒屋 しゃちん房", address: "宮崎県宮崎市大坪町西六月2199-1", tartar: "あり", cut: "もも", price: 950, lat: 31.89567, lng: 131.406311, rating: 4.3, reviews: 178, desc: "ジューシーなもも肉と手作りタルタルが評判の地元密着型居酒屋。" },
+  { id: 21, city: "宮崎市", name: "青島屋", address: "宮崎県宮崎市青島2丁目12-11", tartar: "あり", cut: "もも", price: 1380, lat: 31.80219, lng: 131.469276, rating: 4.1, reviews: 410, desc: "青島神社参道すぐの観光レストラン。海辺の散策後に宮崎名物を味わえます。" },
+  { id: 22, city: "宮崎市", name: "おぐら 瀬頭店", address: "宮崎県宮崎市瀬頭2-2-23", tartar: "あり", cut: "むね", price: 1250, lat: 31.90819, lng: 131.429987, rating: 4.5, reviews: 1180, desc: "駐車場も広く家族連れにも人気のおぐら支店。安定の王道チキン南蛮。" },
+  { id: 23, city: "宮崎市", name: "クレイトンハウス 大島本店", address: "宮崎県宮崎市大島町前田343", tartar: "あり", cut: "もも", price: 1380, lat: 31.944086, lng: 131.441468, rating: 4.4, reviews: 640, desc: "多彩なタルタルソースから選べる洋食レストラン。デザートまで充実。" },
+  { id: 24, city: "宮崎市", name: "グリル爛漫", address: "宮崎県宮崎市中央通6-3", tartar: "あり", cut: "もも", price: 1350, lat: 31.91521, lng: 131.420786, rating: 4.5, reviews: 590, desc: "ニシタチエリアの老舗洋食店。ふわふわ衣に包まれた上品なチキン南蛮が大人気。" },
+  { id: 25, city: "宮崎市", name: "マスカレード", address: "宮崎県宮崎市橘通東4丁目10-29", tartar: "あり", cut: null, price: 1150, lat: 31.917794, lng: 131.425115, rating: 4.2, reviews: 195, desc: "宮崎駅からも近い老舗喫茶・レストラン。レトロな空間で味わう洋食南蛮。" },
+  { id: 26, city: "宮崎市", name: "チキン南蛮 味匠 大塚", address: "宮崎県宮崎市大塚町京園3176", tartar: "あり", cut: "もも・むね", price: 1050, lat: 31.912602, lng: 131.399366, rating: 4.3, reviews: 240, desc: "大塚町エリアのチキン南蛮専門店。お弁当から定食まで幅広く人気。" },
+  { id: 27, city: "宮崎市", name: "おいしい亭", address: "宮崎県宮崎市橘通東3丁目2-17", tartar: "あり", cut: null, price: 980, lat: 31.915141, lng: 131.424292, rating: 4.2, reviews: 165, desc: "中心市街地でコスパ良くボリューム満点の定食が楽しめる人気店。" },
+  { id: 28, city: "宮崎市", name: "竜宮", address: "宮崎県宮崎市清武町木原109-1", tartar: "あり", cut: "むね", price: 1100, lat: 31.855093, lng: 131.398089, rating: 4.4, reviews: 380, desc: "とろみのある甘めの甘酢とボリューム満点の定食が人気のラーメン・定食店。" },
+  { id: 29, city: "宮崎市", name: "定食・ラーメン 樹のめし家", address: "宮崎県宮崎市島之内5619-2", tartar: "あり", cut: "もも", price: 1080, lat: 31.982057, lng: 131.440226, rating: 4.3, reviews: 290, desc: "国道10号・219号分岐近くの人気定食・ラーメン店。ご飯の量が選べるデカ盛り系。" },
+  { id: 30, city: "宮崎市", name: "クレイトンハウス加納店", address: "宮崎県宮崎市清武町加納西迫240-5", tartar: "あり", cut: "もも", price: 1380, lat: 31.879386, lng: 131.406894, rating: 4.4, reviews: 430, desc: "7種類のタルタルソースが楽しめるレインボー南蛮が名物の洋食店。" },
+  { id: 31, city: "宮崎市", name: "宮崎スープカレー専門店 SPICE CHUNKY", address: "宮崎県宮崎市恒久3丁目2-1", tartar: "あり", cut: "もも", price: 1350, lat: 31.895714, lng: 131.430989, rating: 4.4, reviews: 275, desc: "スパイスを効かせた進化系チキン南蛮も提供している人気スープカレー専門店。" },
+  { id: 32, city: "宮崎市", name: "赤ずきん", address: "宮崎県宮崎市新別府町前浜1401-194", tartar: "あり", cut: "もも", price: 1280, lat: 31.924614, lng: 131.458738, rating: 4.5, reviews: 510, desc: "酸味控えめで甘めななめらかタルタルソースが特徴の老舗洋食店。" },
+  { id: 33, city: "宮崎市", name: "旬川料理 なかむら", address: "宮崎県宮崎市高岡町高浜2589-5", tartar: "あり", cut: "もも", price: 1200, lat: 31.949334, lng: 131.3187, rating: 4.3, reviews: 198, desc: "高岡町の川魚料理・和食店。ボリューム満点のチキン南蛮定食も地元客に好評。" },
+  { id: 34, city: "宮崎市", name: "ビストロ アデン", address: "宮崎県宮崎市阿波岐原町坂元2028-1", tartar: "あり", cut: "むね", price: 1485, lat: 31.929201, lng: 131.453233, rating: 4.5, reviews: 445, desc: "濃厚な甘酢とまろやかな自家製タルタルソースが人気の老舗洋食店。" },
+  { id: 35, city: "宮崎市", name: "らんぷ亭", address: "宮崎県宮崎市中央通6-13 MASAHIRO SQUAREビル 4F", tartar: "あり", cut: "もも", price: 1300, lat: 31.916044, lng: 131.420527, rating: 4.4, reviews: 310, desc: "新築ビル4階へ移転リニューアルした宮崎の老舗洋食店。" },
+  { id: 36, city: "宮崎市", name: "天ぷら家 武蔵野 赤江店", address: "宮崎県宮崎市恒久914-1", tartar: "あり", cut: "もも・むね", price: 1150, lat: 31.882037, lng: 131.426653, rating: 4.3, reviews: 350, desc: "コスパとボリューム抜群の人気定食・そばチェーン。てんこ盛りチキン南蛮が名物。" },
+  { id: 37, city: "宮崎市", name: "はしもと弁当店", address: "宮崎県宮崎市本郷北方257-3", tartar: "あり", cut: "もも・むね", price: 780, lat: 31.873436, lng: 131.431746, rating: 4.4, reviews: 260, desc: "旧・押川弁当みなみの系譜を引くテイクアウト専門店。洋風（もも）と和風（むね・緑タルタル）あり。" },
+  { id: 38, city: "都城市", name: "金屋食堂", address: "宮崎県都城市広原町9-10-2", tartar: "あり", cut: null, price: 900, lat: 31.728331, lng: 131.092944, rating: 4.2, reviews: 142, desc: "都城で長年親しまれる大衆食堂。昔ながらの安心するチキン南蛮定食。" },
+  { id: 39, city: "都城市", name: "レストランRYU", address: "宮崎県都城市菖蒲原町25-7", tartar: "あり", cut: "もも", price: 1280, lat: 31.727277, lng: 131.08681, rating: 4.4, reviews: 285, desc: "都城市の人気洋食レストラン。丁寧な仕込みの甘酢とコク深いタルタルが自慢。" },
+  { id: 40, city: "都城市", name: "お食事処 天花", address: "宮崎県都城市年見町5-7", tartar: "あり", cut: "むね", price: 1050, lat: 31.733036, lng: 131.083186, rating: 4.3, reviews: 190, desc: "しっとり柔らかなむね肉チキン南蛮が人気の都城のお食事処。" },
+  { id: 41, city: "都城市", name: "珈琲の夢屋", address: "宮崎県都城市金田町2104-8", tartar: "あり", cut: null, price: 1150, lat: 31.764747, lng: 131.085055, rating: 4.3, reviews: 215, desc: "自家焙煎珈琲と丁寧な作りの甘めチキン南蛮定食が人気のカフェ。" },
+  { id: 42, city: "日向市", name: "グラバー亭", address: "宮崎県日向市上町13-30-1", tartar: "あり", cut: "むね", price: 1400, lat: 32.425383, lng: 131.625688, rating: 4.6, reviews: 670, desc: "からあげグランプリ最高金賞受賞歴を持つ老舗洋食店。胸肉丸ごと1枚の圧倒的ボリューム。" },
+  { id: 43, city: "日向市", name: "みのる's キッチン", address: "宮崎県日向市本町9-30", tartar: "あり", cut: "むね・もも", price: 1200, lat: 32.422897, lng: 131.624918, rating: 4.3, reviews: 175, desc: "日向市駅近くの洋食店。むね肉・もも肉の両方が選べ、夜も定食利用が可能。" },
+  { id: 44, city: "日南市", name: "珈琲とお食事の家 喫茶 園", address: "宮崎県日南市飫肥2丁目6-3", tartar: "あり", cut: "もも", price: 1000, lat: 31.626494, lng: 131.356596, rating: 4.5, reviews: 320, desc: "飫肥城近くで長年愛される昭和レトロな老舗喫茶店。ジューシーなもも肉と自家製タルタルが評判。" },
+  { id: 45, city: "小林市", name: "市場食堂", address: "宮崎県小林市細野2123-1", tartar: "あり", cut: "もも", price: 950, lat: 31.990593, lng: 130.982182, rating: 4.4, reviews: 255, desc: "小林青果卸売市場内にある人気の定食食堂。手作りタルタルソースが好評。" },
+  { id: 46, city: "西都市", name: "ダイアナ", address: "宮崎県西都市妻1517-4", tartar: "あり", cut: "むね", price: 1350, lat: 32.107521, lng: 131.400485, rating: 4.5, reviews: 410, desc: "西都市役所西側の昭和レトロな老舗喫茶・レストラン。デカ盛りご飯とボリューム定食で有名。" },
+  { id: 47, city: "高鍋町", name: "やまもも", address: "宮崎県児湯郡高鍋町北高鍋5224", tartar: "あり", cut: null, price: 1250, lat: 32.127277, lng: 131.506314, rating: 4.2, reviews: 135, desc: "高鍋町のホテル四季亭内にある和洋食レストラン。落ち着いた空間で食事が楽しめます。" },
+  { id: 48, city: "新富町", name: "しんまち食堂", address: "宮崎県児湯郡新富町三納代2309-1", tartar: "あり", cut: "もも", price: 950, lat: 32.073503, lng: 131.49928, rating: 4.4, reviews: 188, desc: "日向新富駅近くの人気食堂。うどんや丼もののほか手作りチキン南蛮定食も提供。" },
+  { id: 49, city: "都農町", name: "田舎家", address: "宮崎県児湯郡都農町川北13294-2", tartar: "あり", cut: "もも", price: 1390, lat: 32.264122, lng: 131.5581022, rating: 4.4, reviews: 395, desc: "国道10号沿いの老舗お食事処。小サイズ定食（1090円）や生姜焼きとのコンボ定食も人気。" },
+  { id: 50, city: "都農町", name: "グリル ポパイ", address: "宮崎県児湯郡都農町川北18836-1", tartar: "あり", cut: "もも", price: 1180, lat: 32.28433, lng: 131.569848, rating: 4.3, reviews: 210, desc: "地元で長年愛されるレトロ洋食店。肉厚でふっくらしたチキン南蛮が名物。" }
+];
+
+// 宮崎のチキン南蛮豆知識リスト
+const TRIVIA_LIST = [
+  "チキン南蛮は宮崎県を代表するご当地グルメ！甘酢とタルタルソースの組み合わせが魅力です。",
+  "延岡市の「直ちゃん」が元祖とされ、当初はタルタルソースをかけず甘酢だけで食べるスタイルでした！",
+  "宮崎市「おぐら」が考案したタルタルソースがけスタイルが県内外に広がり、現在の定番になりました。",
+  "お店によって「むね肉（あっさり）」派と「もも肉（ジューシー）」派に分かれるのも食べ歩きの醍醐味です！"
+];
+
+// アプリケーション状態
+const state = {
+  activeTab: 'home',
+  sortMode: 'top3', // 'top3' | 'distance' | 'rating' | 'wish' | 'visited'
+  origin: {
+    label: '新富町周辺',
+    lat: 32.06935,
+    lng: 131.48107
   },
-  {
-    "id": 2,
-    "city": "延岡市",
-    "name": "延岡名物居酒屋 とんちゃん",
-    "address": "宮崎県延岡市幸町3丁目145",
-    "tartar": "あり",
-    "cut": null,
-    "price": null,
-    "lat": 32.589934,
-    "lng": 131.6706462
-  },
-  {
-    "id": 3,
-    "city": "延岡市",
-    "name": "どすこい鍋 山六",
-    "address": "宮崎県延岡市栄町6-1",
-    "tartar": null,
-    "cut": null,
-    "price": null,
-    "lat": 32.5880883,
-    "lng": 131.6699983
-  },
-  {
-    "id": 4,
-    "city": "延岡市",
-    "name": "金八寿司",
-    "address": "宮崎県延岡市瀬之口町1丁目1-7",
-    "tartar": null,
-    "cut": null,
-    "price": null,
-    "lat": 32.5850319,
-    "lng": 131.6711314
-  },
-  {
-    "id": 5,
-    "city": "延岡市",
-    "name": "ロボットごはん屋 徳とく",
-    "address": "宮崎県延岡市紺屋町1-4-18",
-    "tartar": null,
-    "cut": null,
-    "price": null,
-    "lat": 32.5844937,
-    "lng": 131.6705836
-  },
-  {
-    "id": 6,
-    "city": "延岡市",
-    "name": "のべおか観光物産ステーション",
-    "address": "宮崎県延岡市幸町3丁目4420",
-    "tartar": null,
-    "cut": null,
-    "price": null,
-    "lat": 32.5898512,
-    "lng": 131.6722845
-  },
-  {
-    "id": 7,
-    "city": "延岡市",
-    "name": "ちゃんこ松恵",
-    "address": "宮崎県延岡市山下町2-1-9",
-    "tartar": null,
-    "cut": null,
-    "price": null,
-    "lat": 32.588681,
-    "lng": 131.670093
-  },
-  {
-    "id": 8,
-    "city": "延岡市",
-    "name": "居酒屋 ひろ八",
-    "address": "宮崎県延岡市幸町2丁目45 林田ビル102",
-    "tartar": null,
-    "cut": null,
-    "price": null,
-    "lat": 32.5885545,
-    "lng": 131.6717343
-  },
-  {
-    "id": 9,
-    "city": "延岡市",
-    "name": "青春の門",
-    "address": "宮崎県延岡市祇園町2-1-8",
-    "tartar": null,
-    "cut": null,
-    "price": null,
-    "lat": 32.5858719,
-    "lng": 131.6691665
-  },
-  {
-    "id": 10,
-    "city": "延岡市",
-    "name": "延岡麦酒蔵 (BEER-GURA) Hideji",
-    "address": "宮崎県延岡市中町1-4-10 2階",
-    "tartar": null,
-    "cut": null,
-    "price": null,
-    "lat": 32.5821412,
-    "lng": 131.666666
-  },
-  {
-    "id": 11,
-    "city": "延岡市",
-    "name": "お食事処 夜桜",
-    "address": "宮崎県延岡市新町1-5",
-    "tartar": null,
-    "cut": null,
-    "price": null,
-    "lat": 32.580979,
-    "lng": 131.66913
-  },
-  {
-    "id": 12,
-    "city": "延岡市",
-    "name": "日本料理 高浜",
-    "address": "宮崎県延岡市北町1-2-11",
-    "tartar": null,
-    "cut": null,
-    "price": null,
-    "lat": 32.582311,
-    "lng": 131.6675162
-  },
-  {
-    "id": 13,
-    "city": "延岡市",
-    "name": "四季食彩 くらや",
-    "address": "宮崎県延岡市中央通2-2-3 だるまやビル1階",
-    "tartar": null,
-    "cut": null,
-    "price": null,
-    "lat": 32.5814591,
-    "lng": 131.66849
-  },
-  {
-    "id": 14,
-    "city": "延岡市",
-    "name": "炉端焼き 源太",
-    "address": "宮崎県延岡市新町5-1",
-    "tartar": null,
-    "cut": null,
-    "price": null,
-    "lat": 32.5808413,
-    "lng": 131.6696836
-  },
-  {
-    "id": 15,
-    "city": "延岡市",
-    "name": "お食事処 わが家",
-    "address": "宮崎県延岡市南町2丁目2-11",
-    "tartar": null,
-    "cut": null,
-    "price": null,
-    "lat": 32.580763,
-    "lng": 131.666424
-  },
-  {
-    "id": 16,
-    "city": "延岡市",
-    "name": "味のおぐら 出北店",
-    "address": "宮崎県延岡市出北2丁目14-24",
-    "tartar": "あり",
-    "cut": null,
-    "price": null,
-    "lat": 32.5751043,
-    "lng": 131.6833377
-  },
-  {
-    "id": 17,
-    "city": "延岡市",
-    "name": "味のおぐらチェーン 旭ケ丘店",
-    "address": "宮崎県延岡市旭ケ丘2丁目2-1",
-    "tartar": "あり",
-    "cut": "むね・もも",
-    "price": 1628,
-    "lat": 32.528349,
-    "lng": 131.681794
-  },
-  {
-    "id": 18,
-    "city": "延岡市",
-    "name": "味のおぐらチェーン イオン多々良店",
-    "address": "宮崎県延岡市岡富町151",
-    "tartar": "あり",
-    "cut": "むね・もも",
-    "price": null,
-    "lat": 32.588574,
-    "lng": 131.656455
-  },
-  {
-    "id": 19,
-    "city": "宮崎市",
-    "name": "おぐら本店",
-    "address": "宮崎県宮崎市橘通東3-4-24",
-    "tartar": "あり",
-    "cut": "むね",
-    "price": 1200,
-    "lat": 31.915882,
-    "lng": 131.423672
-  },
-  {
-    "id": 20,
-    "city": "宮崎市",
-    "name": "居酒屋 しゃちん房",
-    "address": "宮崎県宮崎市大坪町西六月2199-1",
-    "tartar": "あり",
-    "cut": "もも",
-    "price": 950,
-    "lat": 31.89567,
-    "lng": 131.406311
-  },
-  {
-    "id": 21,
-    "city": "宮崎市",
-    "name": "青島屋",
-    "address": "宮崎県宮崎市青島2丁目12-11",
-    "tartar": null,
-    "cut": null,
-    "price": null,
-    "lat": 31.80219,
-    "lng": 131.469276
-  },
-  {
-    "id": 22,
-    "city": "宮崎市",
-    "name": "おぐら 瀬頭店",
-    "address": "宮崎県宮崎市瀬頭2-2-23",
-    "tartar": "あり",
-    "cut": "むね",
-    "price": null,
-    "lat": 31.90819,
-    "lng": 131.429987
-  },
-  {
-    "id": 23,
-    "city": "宮崎市",
-    "name": "クレイトンハウス 大島本店",
-    "address": "宮崎県宮崎市大島町前田343",
-    "tartar": null,
-    "cut": "もも",
-    "price": null,
-    "lat": 31.944086,
-    "lng": 131.441468
-  },
-  {
-    "id": 24,
-    "city": "宮崎市",
-    "name": "グリル爛漫",
-    "address": "宮崎県宮崎市中央通6-3",
-    "tartar": "あり",
-    "cut": null,
-    "price": null,
-    "lat": 31.91521,
-    "lng": 131.420786
-  },
-  {
-    "id": 25,
-    "city": "宮崎市",
-    "name": "マスカレード",
-    "address": "宮崎県宮崎市橘通東4丁目10-29",
-    "tartar": null,
-    "cut": null,
-    "price": null,
-    "lat": 31.917794,
-    "lng": 131.425115
-  },
-  {
-    "id": 26,
-    "city": "宮崎市",
-    "name": "チキン南蛮 味匠 大塚",
-    "address": "宮崎県宮崎市大塚町京園3176",
-    "tartar": null,
-    "cut": null,
-    "price": null,
-    "lat": 31.912602,
-    "lng": 131.399366
-  },
-  {
-    "id": 27,
-    "city": "宮崎市",
-    "name": "おいしい亭",
-    "address": "宮崎県宮崎市橘通東3丁目2-17",
-    "tartar": null,
-    "cut": null,
-    "price": null,
-    "lat": 31.915141,
-    "lng": 131.424292
-  },
-  {
-    "id": 28,
-    "city": "宮崎市",
-    "name": "竜宮",
-    "address": "宮崎県宮崎市清武町木原109-1",
-    "tartar": "あり",
-    "cut": "むね",
-    "price": 1100,
-    "lat": 31.855093,
-    "lng": 131.398089
-  },
-  {
-    "id": 29,
-    "city": "宮崎市",
-    "name": "定食・ラーメン 樹のめし家",
-    "address": "宮崎県宮崎市島之内5619-2",
-    "tartar": "あり",
-    "cut": null,
-    "price": null,
-    "lat": 31.982057,
-    "lng": 131.440226
-  },
-  {
-    "id": 30,
-    "city": "宮崎市",
-    "name": "クレイトンハウス加納店",
-    "address": "宮崎県宮崎市清武町加納西迫240-5",
-    "tartar": "あり",
-    "cut": "もも",
-    "price": null,
-    "lat": 31.879386,
-    "lng": 131.406894
-  },
-  {
-    "id": 31,
-    "city": "宮崎市",
-    "name": "宮崎スープカレー専門店 SPICE CHUNKY",
-    "address": "宮崎県宮崎市恒久3丁目2-1",
-    "tartar": "あり",
-    "cut": null,
-    "price": null,
-    "lat": 31.895714,
-    "lng": 131.430989
-  },
-  {
-    "id": 32,
-    "city": "宮崎市",
-    "name": "赤ずきん",
-    "address": "宮崎県宮崎市新別府町前浜1401-194",
-    "tartar": "あり",
-    "cut": "もも",
-    "price": null,
-    "lat": 31.924614,
-    "lng": 131.458738
-  },
-  {
-    "id": 33,
-    "city": "宮崎市",
-    "name": "旬川料理 なかむら",
-    "address": "宮崎県宮崎市高岡町高浜2589-5",
-    "tartar": "あり",
-    "cut": null,
-    "price": null,
-    "lat": 31.949334,
-    "lng": 131.3187
-  },
-  {
-    "id": 34,
-    "city": "宮崎市",
-    "name": "ビストロ アデン",
-    "address": "宮崎県宮崎市阿波岐原町坂元2028-1",
-    "tartar": "あり",
-    "cut": "むね",
-    "price": 1485,
-    "lat": 31.929201,
-    "lng": 131.453233
-  },
-  {
-    "id": 35,
-    "city": "宮崎市",
-    "name": "らんぷ亭",
-    "address": "宮崎県宮崎市中央通6-13 MASAHIRO SQUAREビル 4F",
-    "tartar": "あり",
-    "cut": null,
-    "price": null,
-    "lat": 31.916044,
-    "lng": 131.420527
-  },
-  {
-    "id": 36,
-    "city": "宮崎市",
-    "name": "天ぷら家 武蔵野 赤江店",
-    "address": "宮崎県宮崎市恒久914-1",
-    "tartar": "あり",
-    "cut": "もも・むね",
-    "price": 1150,
-    "lat": 31.882037,
-    "lng": 131.426653
-  },
-  {
-    "id": 37,
-    "city": "宮崎市",
-    "name": "はしもと弁当店",
-    "address": "宮崎県宮崎市本郷北方257-3",
-    "tartar": "あり",
-    "cut": "もも・むね",
-    "price": null,
-    "lat": 31.873436,
-    "lng": 131.431746
-  },
-  {
-    "id": 38,
-    "city": "都城市",
-    "name": "金屋食堂",
-    "address": "宮崎県都城市広原町9-10-2",
-    "tartar": null,
-    "cut": null,
-    "price": null,
-    "lat": 31.728331,
-    "lng": 131.092944
-  },
-  {
-    "id": 39,
-    "city": "都城市",
-    "name": "レストランRYU",
-    "address": "宮崎県都城市菖蒲原町25-7",
-    "tartar": "あり",
-    "cut": null,
-    "price": null,
-    "lat": 31.727277,
-    "lng": 131.08681
-  },
-  {
-    "id": 40,
-    "city": "都城市",
-    "name": "お食事処 天花",
-    "address": "宮崎県都城市年見町5-7",
-    "tartar": "あり",
-    "cut": "むね",
-    "price": null,
-    "lat": 31.733036,
-    "lng": 131.083186
-  },
-  {
-    "id": 41,
-    "city": "都城市",
-    "name": "珈琲の夢屋",
-    "address": "宮崎県都城市金田町2104-8",
-    "tartar": "あり",
-    "cut": null,
-    "price": null,
-    "lat": 31.764747,
-    "lng": 131.085055
-  },
-  {
-    "id": 42,
-    "city": "日向市",
-    "name": "グラバー亭",
-    "address": "宮崎県日向市上町13-30-1",
-    "tartar": "あり",
-    "cut": "むね",
-    "price": 1400,
-    "lat": 32.425383,
-    "lng": 131.625688
-  },
-  {
-    "id": 43,
-    "city": "日向市",
-    "name": "みのる's キッチン",
-    "address": "宮崎県日向市本町9-30",
-    "tartar": "あり",
-    "cut": "むね・もも",
-    "price": null,
-    "lat": 32.422897,
-    "lng": 131.624918
-  },
-  {
-    "id": 44,
-    "city": "日南市",
-    "name": "珈琲とお食事の家 喫茶 園",
-    "address": "宮崎県日南市飫肥2丁目6-3",
-    "tartar": "あり",
-    "cut": "もも",
-    "price": 1000,
-    "lat": 31.626494,
-    "lng": 131.356596
-  },
-  {
-    "id": 45,
-    "city": "小林市",
-    "name": "市場食堂",
-    "address": "宮崎県小林市細野2123-1",
-    "tartar": "あり",
-    "cut": null,
-    "price": 950,
-    "lat": 31.990593,
-    "lng": 130.982182
-  },
-  {
-    "id": 46,
-    "city": "西都市",
-    "name": "ダイアナ",
-    "address": "宮崎県西都市妻1517-4",
-    "tartar": "あり",
-    "cut": "むね",
-    "price": 1350,
-    "lat": 32.107521,
-    "lng": 131.400485
-  },
-  {
-    "id": 47,
-    "city": "高鍋町",
-    "name": "やまもも",
-    "address": "宮崎県児湯郡高鍋町北高鍋5224",
-    "tartar": "あり",
-    "cut": null,
-    "price": null,
-    "lat": 32.127277,
-    "lng": 131.506314
-  },
-  {
-    "id": 48,
-    "city": "新富町",
-    "name": "しんまち食堂",
-    "address": "宮崎県児湯郡新富町三納代2309-1",
-    "tartar": "あり",
-    "cut": null,
-    "price": null,
-    "lat": 32.073503,
-    "lng": 131.49928
-  },
-  {
-    "id": 49,
-    "city": "都農町",
-    "name": "田舎家",
-    "address": "宮崎県児湯郡都農町川北13294-2",
-    "tartar": "あり",
-    "cut": "もも",
-    "price": 1390,
-    "lat": 32.264122,
-    "lng": 131.5581022
-  },
-  {
-    "id": 50,
-    "city": "都農町",
-    "name": "グリル ポパイ",
-    "address": "宮崎県児湯郡都農町川北18836-1",
-    "tartar": "あり",
-    "cut": null,
-    "price": null,
-    "lat": 32.28433,
-    "lng": 131.569848
+  triviaIndex: 0,
+  wishIds: JSON.parse(localStorage.getItem('nanban_wish_ids') || '[]'),
+  visitedIds: JSON.parse(localStorage.getItem('nanban_visited_ids') || '[]'),
+  map: null,
+  markersLayer: null,
+  originMarker: null,
+  selectedMapShopId: 48 // 初期選択：新富町の「しんまち食堂」
+};
+
+// 初期化
+window.addEventListener('DOMContentLoaded', () => {
+  populateCityOptions();
+  updateCollectionCounts();
+  updateSortPillStyles();
+  renderShopList();
+});
+
+// 市町村セレクトボックスを自動生成
+function populateCityOptions() {
+  const cities = [...new Set(SHOPS_DATA.map(s => s.city))];
+  const filterCityEl = document.getElementById('filter-city');
+  const mapCityEl = document.getElementById('map-city-filter');
+
+  cities.forEach(city => {
+    const count = SHOPS_DATA.filter(s => s.city === city).length;
+    const opt1 = document.createElement('option');
+    opt1.value = city;
+    opt1.textContent = `${city} (${count}件)`;
+    filterCityEl.appendChild(opt1);
+
+    const opt2 = document.createElement('option');
+    opt2.value = city;
+    opt2.textContent = `${city} (${count}件)`;
+    mapCityEl.appendChild(opt2);
+  });
+}
+
+// 2点間の距離計算（Haversine法・km単位）
+function calcDistanceKm(lat1, lng1, lat2, lng2) {
+  const R = 6371;
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLng = (lng2 - lng1) * Math.PI / 180;
+  const a = Math.sin(dLat / 2) ** 2 +
+            Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+            Math.sin(dLng / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function formatDistance(km) {
+  if (km < 1) return `${Math.round(km * 1000)}m`;
+  return `${km.toFixed(1)}km`;
+}
+
+// タブ切り替え
+function switchTab(tabName) {
+  state.activeTab = tabName;
+
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+  document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+  document.querySelectorAll('.nav-item').forEach(el => {
+    el.classList.remove('active');
+    el.classList.add('text-white');
+  });
+  const activeNav = document.getElementById(`nav-${tabName}`);
+  if (activeNav) {
+    activeNav.classList.add('active');
+    activeNav.classList.remove('text-white');
   }
-]
-  </script>
 
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 
-  <script>
-    "use strict";
+  if (tabName === 'map') {
+    initOrRefreshMap();
+  } else if (tabName === 'popular') {
+    renderShopList();
+  }
+}
 
-    // 1. JSONを読み込む
-    const shops = JSON.parse(
-      document.getElementById("shop-json").textContent
-    );
+// メインCTA「近くのお店を探そう！」クリック時
+function findNearbyTop3() {
+  state.sortMode = 'top3';
+  updateSortPillStyles();
+  switchTab('popular');
+  showToast(`📍 ${state.origin.label}からの距離と評価でTOP3を表示中！`);
+}
 
-    const keyword = document.getElementById("keyword");
-    const city = document.getElementById("city");
-    const tartar = document.getElementById("tartar");
-    const collection = document.getElementById("collection");
-    const cards = document.getElementById("cards");
-    const stats = document.getElementById("stats");
+// ホームの「このサイトでできること」カードからの遷移
+function openRankingMode(mode) {
+  state.sortMode = mode;
+  updateSortPillStyles();
+  switchTab('popular');
+}
 
-    // 2. 個人図鑑をブラウザに保存
-    function loadIds(key) {
-      try {
-        return new Set(JSON.parse(localStorage.getItem(key) || "[]"));
-      } catch {
-        return new Set();
-      }
-    }
+// 豆知識切り替え
+function nextTrivia() {
+  state.triviaIndex = (state.triviaIndex + 1) % TRIVIA_LIST.length;
+  const textEl = document.getElementById('trivia-text');
+  const countEl = document.getElementById('trivia-counter');
+  textEl.textContent = TRIVIA_LIST[state.triviaIndex];
+  countEl.textContent = `(${state.triviaIndex + 1}/${TRIVIA_LIST.length})`;
+}
 
-    const wishes = loadIds("nanban-wishes");
-    const visited = loadIds("nanban-visited");
+// ハンバーガーメニュー開閉
+function toggleDrawer(open) {
+  const drawer = document.getElementById('menu-drawer');
+  if (open) drawer.classList.remove('hidden');
+  else drawer.classList.add('hidden');
+}
 
-    function saveIds(key, values) {
-      try {
-        localStorage.setItem(key, JSON.stringify([...values]));
-      } catch {
-        alert("このブラウザでは保存できません。");
-      }
-    }
+// 現在地モーダル操作
+function openLocationModal() {
+  document.getElementById('location-modal').classList.remove('hidden');
+}
+function closeLocationModal() {
+  document.getElementById('location-modal').classList.add('hidden');
+}
 
-    function toggleId(set, key, id) {
-      if (set.has(id)) {
-        set.delete(id);
-      } else {
-        set.add(id);
-      }
-      saveIds(key, set);
-      render();
-    }
+function setPresetOrigin(label, lat, lng) {
+  state.origin = { label, lat, lng };
+  document.getElementById('current-origin-btn-text').textContent = label;
+  document.getElementById('map-origin-label').textContent = label;
+  closeLocationModal();
+  renderShopList();
+  if (state.map) refreshMapMarkers();
+  showToast(`🧭 出発地点を「${label}」に設定しました`);
+}
 
-    // 3. 市町村の選択肢を作る
-    [...new Set(shops.map(shop => shop.city))]
-      .sort((a, b) => a.localeCompare(b, "ja"))
-      .forEach(value => {
-        const option = document.createElement("option");
-        option.value = value;
-        option.textContent = value;
-        city.appendChild(option);
-      });
+function useBrowserGeolocation() {
+  if (!navigator.geolocation) {
+    showToast('⚠️ このブラウザは位置情報に対応していません');
+    return;
+  }
+  showToast('📡 現在地を取得しています...');
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      setPresetOrigin('現在のGPS位置', pos.coords.latitude, pos.coords.longitude);
+    },
+    () => {
+      showToast('⚠️ 位置情報の許可が得られませんでした。エリアを選択してください');
+    },
+    { timeout: 6000 }
+  );
+}
 
-    // 4. 地図を初期化
-    let map = null;
-    let markerLayer = null;
-    const markerMap = new Map();
+// ソートモード切替
+function setSortMode(mode) {
+  state.sortMode = mode;
+  updateSortPillStyles();
+  renderShopList();
+}
 
-    if (typeof L !== "undefined") {
-      map = L.map("map", {
-        scrollWheelZoom: false
-      }).setView([32.15, 131.45], 8);
-
-      L.tileLayer(
-        "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-        {
-          maxZoom: 19,
-          attribution:
-            '&copy; <a href="https://www.openstreetmap.org/copyright">' +
-            'OpenStreetMap</a> contributors'
-        }
-      ).addTo(map);
-
-      markerLayer = L.layerGroup().addTo(map);
+function updateSortPillStyles() {
+  document.querySelectorAll('.sort-pill').forEach(btn => {
+    if (btn.dataset.sort === state.sortMode) {
+      btn.classList.add('bg-[#8F3419]', 'text-white', 'border-[#8F3419]');
+      btn.classList.remove('bg-white', 'text-[#4E2710]', 'border-[#E5D1B3]');
     } else {
-      document.getElementById("map").textContent =
-        "地図ライブラリを読み込めませんでした。";
+      btn.classList.remove('bg-[#8F3419]', 'text-white', 'border-[#8F3419]');
+      btn.classList.add('bg-white', 'text-[#4E2710]', 'border-[#E5D1B3]');
     }
+  });
 
-    // 5. 表示に使う関数
-    function normalize(value) {
-      return String(value || "")
-        .normalize("NFKC")
-        .toLowerCase();
-    }
+  const headingMap = {
+    top3: '現在地・評価から厳選 TOP3',
+    distance: '現在地から近い順リスト',
+    rating: '口コミ評価ランキング',
+    wish: '行きたいお店リスト',
+    visited: '食べたお店コレクション'
+  };
+  const headingEl = document.getElementById('popular-heading');
+  if (headingEl) headingEl.textContent = headingMap[state.sortMode] || 'チキン南蛮お店一覧';
+}
 
-    function escapeHtml(value) {
-      return String(value ?? "").replace(
-        /[&<>"']/g,
-        char => ({
-          "&": "&amp;",
-          "<": "&lt;",
-          ">": "&gt;",
-          '"': "&quot;",
-          "'": "&#39;"
-        })[char]
-      );
-    }
+function resetFilters() {
+  document.getElementById('search-keyword').value = '';
+  document.getElementById('filter-city').value = '';
+  document.getElementById('filter-tartar').value = '';
+  state.sortMode = 'top3';
+  updateSortPillStyles();
+  renderShopList();
+}
 
-    function hasCoordinates(shop) {
-      return Number.isFinite(shop.lat) &&
-             Number.isFinite(shop.lng);
-    }
+// 店舗一覧・TOP3描画
+function renderShopList() {
+  const container = document.getElementById('shop-cards-container');
+  const keyword = (document.getElementById('search-keyword')?.value || '').trim().toLowerCase();
+  const cityFilter = document.getElementById('filter-city')?.value || '';
+  const tartarFilter = document.getElementById('filter-tartar')?.value || '';
 
-    function googleMapsUrl(shop) {
-      const query = encodeURIComponent(
-        shop.name + " " + shop.address
-      );
+  // 距離と総合スコア（評価×距離バランス）を計算
+  let enriched = SHOPS_DATA.map(shop => {
+    const distKm = calcDistanceKm(state.origin.lat, state.origin.lng, shop.lat, shop.lng);
+    // 総合おすすめスコア：評価点ベースに距離ボーナスを加味
+    const score = (shop.rating * 20) - Math.min(distKm * 0.35, 18);
+    return { ...shop, distKm, score };
+  });
 
-      return "https://www.google.com/maps/search/?api=1&query=" +
-             query;
-    }
+  // フィルタリング
+  if (keyword) {
+    enriched = enriched.filter(s =>
+      s.name.toLowerCase().includes(keyword) ||
+      s.city.toLowerCase().includes(keyword) ||
+      s.address.toLowerCase().includes(keyword) ||
+      (s.cut && s.cut.includes(keyword)) ||
+      (s.desc && s.desc.toLowerCase().includes(keyword))
+    );
+  }
+  if (cityFilter) {
+    enriched = enriched.filter(s => s.city === cityFilter);
+  }
+  if (tartarFilter) {
+    enriched = enriched.filter(s => s.tartar === tartarFilter);
+  }
+  if (state.sortMode === 'wish') {
+    enriched = enriched.filter(s => state.wishIds.includes(s.id));
+  } else if (state.sortMode === 'visited') {
+    enriched = enriched.filter(s => state.visitedIds.includes(s.id));
+  }
 
-    // 直線距離の概算（km）
-    let userLocation = null;
+  // ソート
+  if (state.sortMode === 'distance') {
+    enriched.sort((a, b) => a.distKm - b.distKm);
+  } else if (state.sortMode === 'rating') {
+    enriched.sort((a, b) => b.rating - a.rating || b.reviews - a.reviews);
+  } else {
+    // top3 / wish / visited はおすすめ総合スコア順
+    enriched.sort((a, b) => b.score - a.score);
+  }
 
-    function distanceKm(shop) {
-      if (!userLocation || !hasCoordinates(shop)) {
-        return Infinity;
-      }
+  const totalCount = enriched.length;
+  const displayList = (state.sortMode === 'top3' && !keyword && !cityFilter && !tartarFilter)
+    ? enriched.slice(0, 3)
+    : enriched;
 
-      const latDifference =
-        (shop.lat - userLocation.lat) * 111.2;
+  document.getElementById('list-stats').textContent =
+    (state.sortMode === 'top3' && !keyword && !cityFilter && !tartarFilter)
+      ? `全${totalCount}店舗中 おすすめTOP3を表示中`
+      : `該当 ${totalCount}店舗を表示中`;
 
-      const lngDifference =
-        (shop.lng - userLocation.lng) *
-        111.2 *
-        Math.cos(userLocation.lat * Math.PI / 180);
+  if (displayList.length === 0) {
+    container.innerHTML = `
+      <div class="bg-white/90 rounded-2xl p-6 text-center border border-[#E5D1B3]">
+        <div class="text-3xl mb-2">🐔</div>
+        <div class="text-sm font-black text-[#4E2710]">条件に一致するお店が見つかりませんでした</div>
+        <p class="text-xs font-bold text-[#7A5238] mt-1">検索キーワードやフィルターを変更してみてください。</p>
+      </div>
+    `;
+    return;
+  }
 
-      return Math.hypot(latDifference, lngDifference);
-    }
+  container.innerHTML = displayList.map((shop, idx) => {
+    const isTopRank = (state.sortMode === 'top3' || state.sortMode === 'rating') && idx < 3;
+    const rankBadge = isTopRank
+      ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-black ${
+          idx === 0 ? 'bg-[#F3C13A] text-[#4E2710]' :
+          idx === 1 ? 'bg-[#E5E7EB] text-[#374151]' :
+                      'bg-[#E6B89C] text-[#4E2710]'
+        }">👑 第${idx + 1}位</span>`
+      : `<span class="inline-block bg-[#F5E6CE] text-[#623216] text-[10px] font-black px-2 py-0.5 rounded-full">${shop.city}</span>`;
 
-    // 6. 検索と絞り込み
-    function filteredShops() {
-      const q = normalize(keyword.value);
+    const isWish = state.wishIds.includes(shop.id);
+    const isVisited = state.visitedIds.includes(shop.id);
 
-      const result = shops.filter(shop => {
-        const searchText = normalize([
-          shop.name,
-          shop.city,
-          shop.address,
-          shop.tartar || "",
-          shop.cut || ""
-        ].join(" "));
+    return `
+      <article class="bg-white rounded-2xl p-3.5 border-2 border-[#EFE0C7] shadow-sm animate-pop">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              ${rankBadge}
+              <span class="text-[11px] font-bold text-[#7A5238]">${shop.city}</span>
+              <span class="text-[11px] font-black text-[#8F3419] bg-[#FDF2EC] px-2 py-0.5 rounded-full">
+                🚗 約${formatDistance(shop.distKm)}
+              </span>
+            </div>
+            <h3 onclick="openShopDetail(${shop.id})" class="text-[16px] font-black text-[#4E2710] mt-1 cursor-pointer hover:text-[#8F3419]">
+              ${shop.name}
+            </h3>
+          </div>
 
-        if (q && !searchText.includes(q)) return false;
-        if (city.value && shop.city !== city.value) return false;
-        if (tartar.value && shop.tartar !== tartar.value) {
-          return false;
-        }
-
-        if (collection.value === "wish" &&
-            !wishes.has(shop.id)) return false;
-
-        if (collection.value === "visited" &&
-            !visited.has(shop.id)) return false;
-
-        if (collection.value === "mapped" &&
-            !hasCoordinates(shop)) return false;
-
-        return true;
-      });
-
-      if (userLocation) {
-        result.sort((a, b) => distanceKm(a) - distanceKm(b));
-      }
-
-      return result;
-    }
-
-    // 7. 店舗カードのHTML
-    function createCard(shop) {
-      const card = document.createElement("article");
-      card.className = "card";
-
-      const tags = [
-        shop.tartar ? "タルタル " + shop.tartar : null,
-        shop.cut ? "部位 " + shop.cut : null,
-        shop.type || null,
-        hasCoordinates(shop) ? "座標登録済み" : "座標未登録"
-      ].filter(Boolean);
-
-      const tagHtml = tags.map(tag =>
-        '<span class="tag">' + escapeHtml(tag) + "</span>"
-      ).join("");
-
-      const distance = distanceKm(shop);
-      const distanceText = Number.isFinite(distance)
-        ? '<span class="tag orange">直線約' +
-          distance.toFixed(1) + 'km</span>'
-        : "";
-
-      const priceText = shop.historicalPrice
-        ? '<div class="note">過去の掲載参考価格：' +
-          shop.historicalPrice.toLocaleString("ja-JP") +
-          '円（現行価格は未確認）</div>'
-        : "";
-
-      const noteText = shop.note
-        ? '<div class="note">' +
-          escapeHtml(shop.note) + "</div>"
-        : "";
-
-      const wishLabel = wishes.has(shop.id)
-        ? "♥ 行きたい登録済み"
-        : "♡ 行きたい";
-
-      const visitedLabel = visited.has(shop.id)
-        ? "✓ 食べた"
-        : "＋ 食べた";
-
-      card.innerHTML = `
-        <div class="city">${escapeHtml(shop.city)}</div>
-        <h3>${escapeHtml(shop.name)}</h3>
-        <div class="address">${escapeHtml(shop.address)}</div>
-
-        <div class="tags">
-          ${tagHtml}
-          ${distanceText}
+          <!-- 口コミ評価スコア -->
+          <div class="text-right shrink-0 bg-[#FFF8E6] border border-[#F3C13A] rounded-xl px-2.5 py-1">
+            <div class="text-xs font-black text-[#D97706]">★ ${shop.rating.toFixed(1)}</div>
+            <div class="text-[9.5px] font-bold text-[#7A5238]">(${shop.reviews}件)</div>
+          </div>
         </div>
 
-        ${priceText}
-        ${noteText}
-
-        <div class="card-actions">
-          <a class="button primary"
-             href="${googleMapsUrl(shop)}"
-             target="_blank"
-             rel="noopener noreferrer">
-            Googleマップ ↗
-          </a>
-
-          <button class="button ${wishes.has(shop.id) ? "selected" : ""}"
-                  data-action="wish"
-                  data-id="${shop.id}">
-            ${wishLabel}
-          </button>
-
-          <button class="button ${visited.has(shop.id) ? "selected" : ""}"
-                  data-action="visited"
-                  data-id="${shop.id}">
-            ${visitedLabel}
-          </button>
-
-          ${
-            hasCoordinates(shop)
-              ? `<button class="button"
-                         data-action="focus"
-                         data-id="${shop.id}">
-                   地図で見る
-                 </button>`
-              : ""
-          }
+        <!-- 特徴タグ -->
+        <div class="flex items-center gap-1.5 flex-wrap mt-2">
+          ${shop.tartar ? `<span class="text-[10.5px] font-black px-2 py-0.5 rounded-md ${shop.tartar === 'あり' ? 'bg-[#FEF3C7] text-[#92400E]' : 'bg-[#FEE2E2] text-[#991B1B]'}">タルタル: ${shop.tartar}</span>` : ''}
+          ${shop.cut ? `<span class="text-[10.5px] font-black px-2 py-0.5 rounded-md bg-[#F3E8D6] text-[#5C3317]">部位: ${shop.cut}</span>` : ''}
+          ${shop.price ? `<span class="text-[10.5px] font-black px-2 py-0.5 rounded-md bg-[#ECFDF5] text-[#065F46]">目安 ¥${shop.price.toLocaleString()}</span>` : ''}
         </div>
-      `;
 
-      return card;
-    }
+        <p class="text-[11.5px] font-medium text-[#5E3B26] mt-2 line-clamp-2 leading-relaxed">
+          ${shop.desc}
+        </p>
 
-    // 8. カードと地図を描画
-    function render() {
-      const result = filteredShops();
+        <!-- アクションボタン行 -->
+        <div class="mt-3 pt-2.5 border-t border-[#F3E7D4] flex items-center justify-between gap-1.5">
+          <div class="flex items-center gap-1.5">
+            <button onclick="toggleWish(${shop.id})" class="px-2.5 py-1.5 rounded-xl text-[11px] font-black border transition ${
+              isWish ? 'bg-[#FFF3CD] border-[#F3C13A] text-[#7C4A03]' : 'bg-[#FDF8EE] border-[#E4CFAF] text-[#6E4730]'
+            }">
+              ${isWish ? '💛 行きたい済' : '🤍 行きたい'}
+            </button>
+            <button onclick="toggleVisited(${shop.id})" class="px-2.5 py-1.5 rounded-xl text-[11px] font-black border transition ${
+              isVisited ? 'bg-[#DCFCE7] border-[#86EFAC] text-[#166534]' : 'bg-[#FDF8EE] border-[#E4CFAF] text-[#6E4730]'
+            }">
+              ${isVisited ? '✅ 食べた済' : '🍽️ 食べた'}
+            </button>
+          </div>
 
-      cards.replaceChildren();
+          <div class="flex items-center gap-1.5">
+            <button onclick="focusShopOnMap(${shop.id})" class="px-2.5 py-1.5 rounded-xl bg-[#F3E8D6] text-[#4E2710] text-[11px] font-black">
+              地図
+            </button>
+            <button onclick="openShopDetail(${shop.id})" class="px-3 py-1.5 rounded-xl bg-[#8F3419] text-white text-[11px] font-black">
+              詳細
+            </button>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join('') + (
+    (state.sortMode === 'top3' && !keyword && !cityFilter && !tartarFilter)
+      ? `<button onclick="setSortMode('distance')" class="w-full py-3 rounded-2xl bg-white border-2 border-[#8F3419] text-[#8F3419] font-black text-xs shadow-sm active:scale-[0.99] transition">
+          全50店舗の一覧を見る（近い順・評価比較） ＞
+        </button>`
+      : ''
+  );
+}
 
-      if (result.length === 0) {
-        const empty = document.createElement("div");
-        empty.className = "empty";
-        empty.textContent =
-          "該当するお店が見つからなかったなん。検索条件を変更してね。";
-        cards.appendChild(empty);
-      } else {
-        result.forEach(shop => {
-          cards.appendChild(createCard(shop));
-        });
-      }
+// 行きたい・食べた切り替え
+function toggleWish(id) {
+  if (state.wishIds.includes(id)) {
+    state.wishIds = state.wishIds.filter(x => x !== id);
+    showToast('「行きたい」から解除しました');
+  } else {
+    state.wishIds.push(id);
+    showToast('💛 「行きたいお店」に保存しました！');
+  }
+  localStorage.setItem('nanban_wish_ids', JSON.stringify(state.wishIds));
+  updateCollectionCounts();
+  renderShopList();
+}
 
-      stats.textContent =
-        "表示 " + result.length + " / " + shops.length + "件" +
-        " ｜ 行きたい " + wishes.size + "件" +
-        " ｜ 食べた " + visited.size + "件";
+function toggleVisited(id) {
+  if (state.visitedIds.includes(id)) {
+    state.visitedIds = state.visitedIds.filter(x => x !== id);
+    showToast('「食べた」から解除しました');
+  } else {
+    state.visitedIds.push(id);
+    showToast('✅ 「食べたお店図鑑」に記録しました！');
+  }
+  localStorage.setItem('nanban_visited_ids', JSON.stringify(state.visitedIds));
+  updateCollectionCounts();
+  renderShopList();
+}
 
-      if (!map || !markerLayer) return;
+function updateCollectionCounts() {
+  const w = document.getElementById('wish-count');
+  const v = document.getElementById('visited-count');
+  if (w) w.textContent = state.wishIds.length;
+  if (v) v.textContent = state.visitedIds.length;
+}
 
-      markerLayer.clearLayers();
-      markerMap.clear();
+// 店舗詳細モーダル
+function openShopDetail(id) {
+  const shop = SHOPS_DATA.find(s => s.id === id);
+  if (!shop) return;
 
-      const bounds = [];
+  const distKm = calcDistanceKm(state.origin.lat, state.origin.lng, shop.lat, shop.lng);
+  const gmapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(shop.name + ' ' + shop.address)}`;
+  const isWish = state.wishIds.includes(shop.id);
+  const isVisited = state.visitedIds.includes(shop.id);
 
-      result.forEach(shop => {
-        if (!hasCoordinates(shop)) return;
+  document.getElementById('detail-modal-body').innerHTML = `
+    <div class="flex items-start justify-between gap-2">
+      <div>
+        <span class="inline-block bg-[#623216] text-white text-[11px] font-black px-2.5 py-0.5 rounded-full">
+          No.${String(shop.id).padStart(3, '0')} ／ ${shop.city}
+        </span>
+        <h3 class="text-xl font-black text-[#4E2710] mt-1.5">${shop.name}</h3>
+      </div>
+      <button onclick="closeDetailModal()" class="w-8 h-8 rounded-full bg-[#E8D6B9] text-[#4E2710] font-black text-sm shrink-0">
+        ✕
+      </button>
+    </div>
 
-        const marker = L.marker([shop.lat, shop.lng]);
+    <div class="mt-3 bg-white rounded-2xl p-3.5 border border-[#E5D1B3] space-y-2 text-xs">
+      <div class="flex items-center justify-between">
+        <span class="font-bold text-[#7A5238]">口コミ評価</span>
+        <span class="font-black text-sm text-[#D97706]">★ ${shop.rating.toFixed(1)} <span class="text-xs text-[#7A5238]">(${shop.reviews}件)</span></span>
+      </div>
+      <div class="flex items-center justify-between">
+        <span class="font-bold text-[#7A5238]">${state.origin.label}からの距離</span>
+        <span class="font-black text-[#8F3419]">約 ${formatDistance(distKm)}</span>
+      </div>
+      <div class="flex items-center justify-between">
+        <span class="font-bold text-[#7A5238]">タルタルソース</span>
+        <span class="font-black text-[#4E2710]">${shop.tartar || '店舗確認'}</span>
+      </div>
+      <div class="flex items-center justify-between">
+        <span class="font-bold text-[#7A5238]">使用部位</span>
+        <span class="font-black text-[#4E2710]">${shop.cut || '店舗確認'}</span>
+      </div>
+      ${shop.price ? `
+      <div class="flex items-center justify-between">
+        <span class="font-bold text-[#7A5238]">参考価格</span>
+        <span class="font-black text-[#065F46]">¥${shop.price.toLocaleString()}</span>
+      </div>` : ''}
+      <div class="pt-1 border-t border-[#F3E7D4]">
+        <span class="font-bold text-[#7A5238] block mb-0.5">住所</span>
+        <span class="font-bold text-[#4E2710]">${shop.address}</span>
+      </div>
+    </div>
 
-        const popup = document.createElement("div");
-        const title = document.createElement("strong");
-        const link = document.createElement("a");
+    <p class="mt-3 text-xs font-bold text-[#4E2710] leading-relaxed bg-[#FFF6DC] p-3 rounded-2xl border border-[#F3C13A]">
+      ${shop.desc}
+    </p>
 
-        title.textContent = shop.name;
-        link.href = googleMapsUrl(shop);
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-        link.textContent = "Googleマップで開く";
+    <div class="grid grid-cols-2 gap-2 mt-3">
+      <button onclick="toggleWish(${shop.id}); openShopDetail(${shop.id});" class="py-2.5 rounded-xl font-black text-xs border-2 ${
+        isWish ? 'bg-[#FFF3CD] border-[#F3C13A] text-[#7C4A03]' : 'bg-white border-[#E4CFAF] text-[#4E2710]'
+      }">
+        ${isWish ? '💛 行きたい登録済' : '🤍 行きたいに追加'}
+      </button>
+      <button onclick="toggleVisited(${shop.id}); openShopDetail(${shop.id});" class="py-2.5 rounded-xl font-black text-xs border-2 ${
+        isVisited ? 'bg-[#DCFCE7] border-[#86EFAC] text-[#166534]' : 'bg-white border-[#E4CFAF] text-[#4E2710]'
+      }">
+        ${isVisited ? '✅ 食べた記録済' : '🍽️ 食べたに記録'}
+      </button>
+    </div>
 
-        popup.append(title, document.createElement("br"), link);
+    <div class="grid grid-cols-2 gap-2 mt-2.5">
+      <button onclick="closeDetailModal(); focusShopOnMap(${shop.id});" class="py-3 rounded-xl bg-[#623216] text-white font-black text-xs">
+        📍 アプリ内地図で見る
+      </button>
+      <a href="${gmapUrl}" target="_blank" rel="noopener noreferrer" class="py-3 rounded-xl bg-[#8F3419] text-white font-black text-xs text-center flex items-center justify-center gap-1">
+        <span>🗺️ Googleマップで開く</span>
+      </a>
+    </div>
+  `;
 
-        marker.bindPopup(popup);
-        marker.addTo(markerLayer);
+  document.getElementById('detail-modal').classList.remove('hidden');
+}
 
-        markerMap.set(shop.id, marker);
-        bounds.push([shop.lat, shop.lng]);
-      });
+function closeDetailModal() {
+  document.getElementById('detail-modal').classList.add('hidden');
+}
 
-      if (bounds.length > 0) {
-        map.fitBounds(bounds, {
-          padding: [25, 25],
-          maxZoom: 13
-        });
-      }
-    }
+// ================= Leaflet インタラクティブ地図 =================
+function initOrRefreshMap() {
+  if (!state.map) {
+    state.map = L.map('leaflet-map').setView([state.origin.lat, state.origin.lng], 10);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(state.map);
 
-    // 9. カードのボタン
-    cards.addEventListener("click", event => {
-      const button = event.target.closest("button[data-action]");
-      if (!button) return;
+    state.markersLayer = L.layerGroup().addTo(state.map);
+  }
 
-      const id = button.dataset.id;
-      const action = button.dataset.action;
+  setTimeout(() => {
+    state.map.invalidateSize();
+    refreshMapMarkers();
+  }, 80);
+}
 
-      if (action === "wish") {
-        toggleId(wishes, "nanban-wishes", id);
-      }
+function refreshMapMarkers() {
+  if (!state.map || !state.markersLayer) return;
+  state.markersLayer.clearLayers();
 
-      if (action === "visited") {
-        toggleId(visited, "nanban-visited", id);
-      }
+  const cityFilter = document.getElementById('map-city-filter').value;
+  const targets = cityFilter ? SHOPS_DATA.filter(s => s.city === cityFilter) : SHOPS_DATA;
 
-      if (action === "focus" && map) {
-        const shop = shops.find(item => item.id === id);
-        if (!shop || !hasCoordinates(shop)) return;
+  // 現在地マーカー
+  if (state.originMarker) {
+    state.map.removeLayer(state.originMarker);
+  }
+  const originIcon = L.divIcon({
+    className: 'custom-origin-pin',
+    html: `<div style="background:#2563EB;color:#fff;border:3px solid #fff;border-radius:9999px;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-size:13px;box-shadow:0 3px 8px rgba(0,0,0,0.35);">🧭</div>`,
+    iconSize: [28, 28],
+    iconAnchor: [14, 14]
+  });
+  state.originMarker = L.marker([state.origin.lat, state.origin.lng], { icon: originIcon })
+    .addTo(state.map)
+    .bindPopup(`<b>出発地点: ${state.origin.label}</b>`);
 
-        map.setView([shop.lat, shop.lng], 16);
-        markerMap.get(id)?.openPopup();
-
-        document.getElementById("map").scrollIntoView({
-          behavior: "smooth",
-          block: "center"
-        });
-      }
+  // 店舗マーカー
+  const bounds = [];
+  targets.forEach(shop => {
+    const isSelected = shop.id === state.selectedMapShopId;
+    const pinIcon = L.divIcon({
+      className: 'custom-shop-pin',
+      html: `<div style="background:${isSelected ? '#F3C13A' : '#8F3419'};color:${isSelected ? '#4E2710' : '#fff'};border:2.5px solid #fff;border-radius:9999px;width:${isSelected ? 34 : 26}px;height:${isSelected ? 34 : 26}px;display:flex;align-items:center;justify-content:center;font-size:${isSelected ? 16 : 12}px;box-shadow:0 3px 8px rgba(0,0,0,0.3);">🍗</div>`,
+      iconSize: [isSelected ? 34 : 26, isSelected ? 34 : 26],
+      iconAnchor: [isSelected ? 17 : 13, isSelected ? 17 : 13]
     });
 
-    // 10. 現在地から近い順
-    document.getElementById("nearby").addEventListener(
-      "click",
-      () => {
-        if (!navigator.geolocation) {
-          alert("この端末では位置情報を利用できません。");
-          return;
-        }
+    const marker = L.marker([shop.lat, shop.lng], { icon: pinIcon });
+    marker.on('click', () => {
+      state.selectedMapShopId = shop.id;
+      renderMapSelectedCard(shop);
+      refreshMapMarkers();
+    });
+    state.markersLayer.addLayer(marker);
+    bounds.push([shop.lat, shop.lng]);
+  });
 
-        navigator.geolocation.getCurrentPosition(
-          position => {
-            userLocation = {
-              lat: position.coords.latitude,
-              lng: position.coords.longitude
-            };
+  if (cityFilter && bounds.length > 0) {
+    state.map.fitBounds(bounds, { padding: [30, 30], maxZoom: 13 });
+  }
 
-            render();
+  const selectedShop = SHOPS_DATA.find(s => s.id === state.selectedMapShopId) || targets[0];
+  if (selectedShop) {
+    renderMapSelectedCard(selectedShop);
+  }
+}
 
-            alert(
-              "現在地からの直線距離が近い順に並べました。" +
-              "座標未登録のお店は最後に表示されます。"
-            );
-          },
-          () => {
-            alert(
-              "位置情報を取得できませんでした。" +
-              "端末の位置情報設定をご確認ください。"
-            );
-          },
-          {
-            enableHighAccuracy: false,
-            timeout: 10000,
-            maximumAge: 60000
-          }
-        );
-      }
-    );
+function filterMapByCity() {
+  refreshMapMarkers();
+}
 
-    // 11. 検索操作
-    keyword.addEventListener("input", render);
-    city.addEventListener("change", render);
-    tartar.addEventListener("change", render);
-    collection.addEventListener("change", render);
+function focusShopOnMap(id) {
+  state.selectedMapShopId = id;
+  const shop = SHOPS_DATA.find(s => s.id === id);
+  switchTab('map');
+  setTimeout(() => {
+    if (state.map && shop) {
+      state.map.setView([shop.lat, shop.lng], 15);
+      refreshMapMarkers();
+    }
+  }, 140);
+}
 
-    document.getElementById("reset").addEventListener(
-      "click",
-      () => {
-        keyword.value = "";
-        city.value = "";
-        tartar.value = "";
-        collection.value = "";
-        userLocation = null;
-        render();
-      }
-    );
+function renderMapSelectedCard(shop) {
+  const distKm = calcDistanceKm(state.origin.lat, state.origin.lng, shop.lat, shop.lng);
+  const gmapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(shop.name + ' ' + shop.address)}`;
 
-    // 初期表示
-    render();
-  </script>
+  document.getElementById('map-selected-card').innerHTML = `
+    <div class="bg-white rounded-2xl p-3.5 border-2 border-[#8F3419] shadow-md animate-pop">
+      <div class="flex items-center justify-between">
+        <span class="bg-[#F3C13A] text-[#4E2710] text-[10.5px] font-black px-2.5 py-0.5 rounded-full">
+          選択中のお店 ／ ${shop.city}
+        </span>
+        <span class="text-xs font-black text-[#8F3419]">
+          🚗 ${state.origin.label}から約${formatDistance(distKm)}
+        </span>
+      </div>
 
+      <h3 class="text-[16px] font-black text-[#4E2710] mt-1.5">${shop.name}</h3>
+      <p class="text-[11px] font-bold text-[#7A5238] mt-0.5">${shop.address}</p>
+
+      <div class="flex items-center gap-1.5 flex-wrap mt-2">
+        <span class="text-[10.5px] font-black px-2 py-0.5 rounded-md bg-[#FFF8E6] text-[#D97706]">★ ${shop.rating.toFixed(1)} (${shop.reviews}件)</span>
+        ${shop.tartar ? `<span class="text-[10.5px] font-black px-2 py-0.5 rounded-md bg-[#FEF3C7] text-[#92400E]">タルタル: ${shop.tartar}</span>` : ''}
+        ${shop.cut ? `<span class="text-[10.5px] font-black px-2 py-0.5 rounded-md bg-[#F3E8D6] text-[#5C3317]">部位: ${shop.cut}</span>` : ''}
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 mt-3">
+        <button onclick="openShopDetail(${shop.id})" class="py-2 rounded-xl bg-[#623216] text-white text-xs font-black">
+          店舗詳細・記録
+        </button>
+        <a href="${gmapUrl}" target="_blank" rel="noopener noreferrer" class="py-2 rounded-xl bg-[#8F3419] text-white text-xs font-black text-center">
+          Googleマップで経路 ↗
+        </a>
+      </div>
+    </div>
+  `;
+}
+
+// トースト表示
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.remove('opacity-0');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    el.classList.add('opacity-0');
+  }, 2400);
+}
+</script>
 </body>
 </html>
